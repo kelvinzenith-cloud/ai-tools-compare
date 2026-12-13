@@ -1,39 +1,50 @@
-name: Daily AI Comparison Publisher
+name: Daily AI Comparison Generator
 
 on:
   schedule:
-    - cron: '0 19 * * *' # Runs daily at 03:00 HKT
+    - cron: '0 19 * * *' # 每日香港時間 03:00 自動執行
   workflow_dispatch:
     inputs:
       rebuild_all:
-        description: '一次過翻新所有已發佈嘅舊頁面'
+        description: 'Rebuild all existing published pages with latest design & affiliate links?'
         required: false
-        default: false
+        default: 'false'
         type: boolean
 
+permissions:
+  contents: write
+
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install -U google-genai
+        run: pip install google-genai
 
-      - name: Generate comparison page
+      - name: Generate pages
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          REBUILD_ALL: ${{ inputs.rebuild_all }}
+          REBUILD_ALL: ${{ github.event.inputs.rebuild_all || 'false' }}
+          # 遲啲如果你開咗 Google Analytics 4，可以喺 GitHub Secrets 加 GA_MEASUREMENT_ID
+          GA_MEASUREMENT_ID: ${{ secrets.GA_MEASUREMENT_ID }}
         run: python generate.py
 
       - name: Commit and push changes
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
           git add .
-          git diff --staged --quiet || (git commit -m "Auto-publish comparison" && git push)
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "Auto-update comparison pages $(date -u +'%Y-%m-%d')"
+            git push
+          fi
