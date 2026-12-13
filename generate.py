@@ -73,6 +73,20 @@ POST_TEMPLATE = """<!DOCTYPE html>
     .card li::before { content: "✓"; position: absolute; left: 0; color: #10b981; font-weight: 800; }
     .btn { display: block; background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); color: #fff; padding: 12px 18px; border-radius: 10px; text-decoration: none; font-weight: 600; text-align: center; box-shadow: 0 4px 12px rgba(37,99,235,0.22); transition: transform 0.12s, box-shadow 0.12s; }
     .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,0.3); }
+    .calc-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin: 28px 0 34px; }
+    .calc-controls { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .calc-slider { flex: 1; min-width: 220px; }
+    .calc-slider label { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.92rem; margin-bottom: 8px; }
+    .calc-slider input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .billing-toggle { display: inline-flex; background: #e2e8f0; padding: 4px; border-radius: 10px; }
+    .billing-toggle button { border: none; background: transparent; padding: 7px 14px; border-radius: 7px; font-size: 0.85rem; font-weight: 600; color: #475569; cursor: pointer; }
+    .billing-toggle button.active { background: #fff; color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+    .calc-results { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .calc-res { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .calc-res .name { font-size: 0.85rem; color: var(--muted); font-weight: 600; }
+    .calc-res .amt { font-size: 1.6rem; font-weight: 800; color: var(--text); margin: 4px 0; }
+    .calc-res .sub { font-size: 0.8rem; color: var(--muted); }
+    .calc-note { font-size: 0.8rem; color: var(--muted); margin: 12px 0 0; }
     details.faq { border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 12px; background: #fcfcfd; }
     details.faq summary { font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
     details.faq summary::after { content: "+"; font-size: 1.2rem; color: var(--muted); font-weight: 500; }
@@ -125,6 +139,34 @@ POST_TEMPLATE = """<!DOCTYPE html>
           <a class="btn" href="__URL_B__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_B__ &rarr;</a>
         </div>
       </div>
+
+      <h2>Team Cost Estimator</h2>
+      <div class="calc-box">
+        <div class="calc-controls">
+          <div class="calc-slider">
+            <label for="seatsRange"><span>Team Size / Seats</span><span id="seatsLabel">5 users</span></label>
+            <input type="range" id="seatsRange" min="1" max="50" value="5" />
+          </div>
+          <div class="billing-toggle">
+            <button type="button" class="active" data-bill="monthly">Monthly</button>
+            <button type="button" data-bill="annual">Annual (~20% off)</button>
+          </div>
+        </div>
+        <div class="calc-results">
+          <div class="calc-res">
+            <div class="name">__TOOL_A__ (Est. Paid Tier)</div>
+            <div class="amt" id="costA">$0/mo</div>
+            <div class="sub" id="subA">Estimated starter plan</div>
+          </div>
+          <div class="calc-res">
+            <div class="name">__TOOL_B__ (Est. Paid Tier)</div>
+            <div class="amt" id="costB">$0/mo</div>
+            <div class="sub" id="subB">Estimated starter plan</div>
+          </div>
+        </div>
+        <p class="calc-note" id="calcSummary">Estimates are based on typical entry paid tiers; always verify current pricing on each vendor's official site.</p>
+      </div>
+
       <h2>Frequently Asked Questions</h2>
       __FAQS_HTML__
     </article>
@@ -134,6 +176,40 @@ POST_TEMPLATE = """<!DOCTYPE html>
     <p><strong>Affiliate Disclosure:</strong> Some links on this page are affiliate links. If you sign up or purchase through them, we may earn a commission at no extra cost to you.</p>
     <p>&copy; __YEAR__ AI &amp; SaaS Tool Comparisons &middot; <a href="../about.html">About &amp; Methodology</a></p>
   </footer>
+  <script>
+    (function() {
+      const baseA = __PRICE_A__;
+      const baseB = __PRICE_B__;
+      const range = document.getElementById('seatsRange');
+      const label = document.getElementById('seatsLabel');
+      const costA = document.getElementById('costA');
+      const costB = document.getElementById('costB');
+      const subA = document.getElementById('subA');
+      const subB = document.getElementById('subB');
+      const btns = document.querySelectorAll('.billing-toggle button');
+      let mult = 1.0;
+
+      function update() {
+        const seats = parseInt(range.value, 10);
+        label.textContent = seats + (seats === 1 ? ' user' : ' users');
+        const totA = Math.round(baseA * seats * mult);
+        const totB = Math.round(baseB * seats * mult);
+        costA.textContent = baseA > 0 ? '$' + totA + '/mo' : 'Free / Custom';
+        costB.textContent = baseB > 0 ? '$' + totB + '/mo' : 'Free / Custom';
+        subA.textContent = baseA > 0 ? '~$' + (totA * 12) + '/year billed ' + (mult < 1 ? 'annually' : 'monthly') : 'Check official site for tiers';
+        subB.textContent = baseB > 0 ? '~$' + (totB * 12) + '/year billed ' + (mult < 1 ? 'annually' : 'monthly') : 'Check official site for tiers';
+      }
+
+      range.addEventListener('input', update);
+      btns.forEach(b => b.addEventListener('click', () => {
+        btns.forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        mult = b.dataset.bill === 'annual' ? 0.8 : 1.0;
+        update();
+      }));
+      update();
+    })();
+  </script>
 </body>
 </html>"""
 
@@ -321,6 +397,8 @@ Compare {item['tool_a']} vs {item['tool_b']} in the category "{item['category']}
 Return ONLY valid JSON with these exact keys:
 - "title": SEO page title (e.g., "{item['tool_a']} vs {item['tool_b']} (2026): Which Is Better?")
 - "verdict": 2-sentence clear summary of who should pick which tool.
+- "est_price_a": typical starting paid monthly USD price per user as a number (e.g., 12, or 0 if free/custom).
+- "est_price_b": typical starting paid monthly USD price per user as a number (e.g., 15, or 0 if free/custom).
 - "rows": list of 5 objects, each with "feature", "a", "b" (e.g., Pricing, Best For, Ease of Use, Free Plan, Integrations).
 - "pros_a": list of 3 short bullet strings.
 - "pros_b": list of 3 short bullet strings.
@@ -333,6 +411,14 @@ Keep facts concise, objective, and accurate. Avoid unverified exact prices if un
         config=types.GenerateContentConfig(response_mime_type="application/json"),
     )
     return json.loads(response.text)
+
+
+def safe_price(val):
+    try:
+        n = float(val)
+        return max(0, round(n, 2))
+    except (TypeError, ValueError):
+        return 0
 
 
 def render_post(item, data, all_topics):
@@ -404,6 +490,8 @@ def render_post(item, data, all_topics):
         "__PROS_B__": pros_b,
         "__URL_A__": e(item["url_a"]),
         "__URL_B__": e(item["url_b"]),
+        "__PRICE_A__": str(safe_price(data.get("est_price_a"))),
+        "__PRICE_B__": str(safe_price(data.get("est_price_b"))),
         "__FAQS_HTML__": faqs_html,
         "__RELATED_HTML__": related_html,
         "__YEAR__": year,
