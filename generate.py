@@ -17,6 +17,14 @@ FAVICON_SVG = (
     "%3C/svg%3E"
 )
 
+LOGO_INLINE = (
+    '<svg width="26" height="26" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">'
+    '<rect x="4" y="10" width="25" height="44" rx="6" fill="#2563eb"/>'
+    '<rect x="35" y="10" width="25" height="44" rx="6" fill="#4f46e5"/>'
+    '<path d="M32 22l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffffff"/>'
+    '</svg>'
+)
+
 POST_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,55 +37,70 @@ POST_TEMPLATE = """<!DOCTYPE html>
   <meta property="og:description" content="__META_DESC__" />
   <meta property="og:type" content="article" />
   <link rel="icon" type="image/svg+xml" href="__FAVICON__" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script type="application/ld+json">__FAQ_SCHEMA__</script>
   <style>
-    :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --primary-dark: #1d4ed8; }
+    :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --indigo: #4f46e5; }
     * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.65; }
-    header { background: var(--card); border-bottom: 1px solid var(--border); padding: 14px 20px; }
-    .nav { max-width: 880px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-    .brand { font-weight: 700; color: var(--text); text-decoration: none; font-size: 1.05rem; }
-    main { max-width: 880px; margin: 32px auto; padding: 0 20px; }
-    .article-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-    .badge { display: inline-block; background: #eff6ff; color: var(--primary); font-size: 0.8rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
-    h1 { margin: 12px 0 8px; font-size: 1.9rem; line-height: 1.25; }
-    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 22px; }
-    .verdict { background: #eff6ff; padding: 16px 20px; border-left: 4px solid var(--primary); border-radius: 8px; margin-bottom: 28px; }
-    .table-wrap { overflow-x: auto; margin: 20px 0 28px; }
-    table { width: 100%; border-collapse: collapse; min-width: 500px; }
-    th, td { border: 1px solid var(--border); padding: 12px 14px; text-align: left; }
-    th { background: #f1f5f9; font-weight: 600; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin: 24px 0 32px; }
-    .card { border: 1px solid var(--border); border-radius: 10px; padding: 20px; background: #fcfcfd; display: flex; flex-direction: column; justify-content: space-between; }
-    .card h3 { margin-top: 0; }
-    .card ul { padding-left: 18px; margin-bottom: 18px; }
-    .btn { display: inline-block; background: var(--primary); color: #fff; padding: 11px 18px; border-radius: 8px; text-decoration: none; font-weight: 600; text-align: center; transition: background 0.15s; }
-    .btn:hover { background: var(--primary-dark); }
-    .faq { border-top: 1px solid var(--border); padding: 14px 0; }
-    .faq h3 { margin: 0 0 6px; font-size: 1.05rem; }
-    .faq p { margin: 0; color: #334155; }
-    .related { margin-top: 28px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px 28px; }
-    .related h2 { margin-top: 0; font-size: 1.2rem; }
-    .related ul { margin: 0; padding-left: 18px; }
-    .related li { margin: 8px 0; }
-    .related a { color: var(--primary); text-decoration: none; font-weight: 500; }
-    footer { max-width: 880px; margin: 28px auto 48px; padding: 0 20px; color: var(--muted); font-size: 0.85rem; text-align: center; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 20px; }
+    .nav { max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; font-size: 1rem; letter-spacing: -0.01em; }
+    .back-btn { color: var(--primary); text-decoration: none; font-size: 0.88rem; font-weight: 600; padding: 6px 12px; border-radius: 8px; background: #eff6ff; transition: background 0.15s; }
+    .back-btn:hover { background: #dbeafe; }
+    main { max-width: 900px; margin: 32px auto; padding: 0 20px; }
+    .article-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 36px; box-shadow: 0 4px 20px rgba(15,23,42,0.04); }
+    .badge { display: inline-block; background: #eef2ff; color: var(--indigo); font-size: 0.78rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; letter-spacing: 0.02em; text-transform: uppercase; }
+    h1 { margin: 14px 0 8px; font-size: 2.1rem; line-height: 1.22; letter-spacing: -0.025em; font-weight: 800; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+    .verdict { background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%); padding: 18px 22px; border-left: 4px solid var(--primary); border-radius: 10px; margin-bottom: 32px; font-size: 1rem; }
+    h2 { font-size: 1.35rem; letter-spacing: -0.015em; margin: 32px 0 14px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 32px; }
+    table { width: 100%; border-collapse: collapse; min-width: 520px; }
+    th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+    tr:last-child td { border-bottom: none; }
+    th { background: #f8fafc; font-weight: 700; color: #334155; font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    tbody tr:nth-child(even) { background: #fcfcfd; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; margin: 24px 0 36px; }
+    .card { border: 1px solid var(--border); border-radius: 14px; padding: 24px; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 10px rgba(15,23,42,0.03); }
+    .card.a { border-top: 4px solid var(--primary); }
+    .card.b { border-top: 4px solid var(--indigo); }
+    .card h3 { margin: 0 0 14px; font-size: 1.15rem; }
+    .card ul { list-style: none; padding: 0; margin: 0 0 22px; }
+    .card li { position: relative; padding-left: 24px; margin-bottom: 10px; color: #334155; font-size: 0.95rem; }
+    .card li::before { content: "✓"; position: absolute; left: 0; color: #10b981; font-weight: 800; }
+    .btn { display: block; background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); color: #fff; padding: 12px 18px; border-radius: 10px; text-decoration: none; font-weight: 600; text-align: center; box-shadow: 0 4px 12px rgba(37,99,235,0.22); transition: transform 0.12s, box-shadow 0.12s; }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,0.3); }
+    details.faq { border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 12px; background: #fcfcfd; }
+    details.faq summary { font-weight: 600; cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details.faq summary::after { content: "+"; font-size: 1.2rem; color: var(--muted); font-weight: 500; }
+    details.faq[open] summary::after { content: "−"; }
+    details.faq p { margin: 10px 0 0; color: #475569; font-size: 0.95rem; }
+    .related { margin-top: 28px; background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px 32px; }
+    .related h2 { margin: 0 0 14px; font-size: 1.15rem; }
+    .related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    .related-item { display: block; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 0.92rem; transition: border-color 0.15s; }
+    .related-item:hover { border-color: var(--primary); color: var(--primary); }
+    .related-item span { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
+    footer { max-width: 900px; margin: 32px auto 48px; padding: 0 20px; color: var(--muted); font-size: 0.85rem; text-align: center; }
     footer a { color: var(--muted); }
-    @media (max-width: 600px) { .article-card { padding: 20px; } h1 { font-size: 1.5rem; } }
+    @media (max-width: 640px) { .article-card { padding: 22px; } h1 { font-size: 1.6rem; } }
   </style>
 </head>
 <body>
   <header>
     <div class="nav">
-      <a class="brand" href="../index.html">AI &amp; SaaS Tool Comparisons</a>
-      <a href="../index.html" style="color:#2563eb;text-decoration:none;font-size:0.9rem;font-weight:600;">&larr; All Comparisons</a>
+      <a class="brand" href="../index.html">__LOGO__ <span>AI &amp; SaaS Comparisons</span></a>
+      <a class="back-btn" href="../index.html">&larr; All Comparisons</a>
     </div>
   </header>
   <main>
     <article class="article-card">
       <span class="badge">__CATEGORY__</span>
       <h1>__TITLE__</h1>
-      <p class="meta">Updated: __TODAY__ &middot; Independent Software Comparison</p>
+      <p class="meta">Updated __TODAY__ &middot; Independent Software Review</p>
       <div class="verdict"><strong>Quick Verdict:</strong> __VERDICT__</div>
       <h2>Side-by-Side Comparison</h2>
       <div class="table-wrap">
@@ -87,14 +110,14 @@ POST_TEMPLATE = """<!DOCTYPE html>
         </table>
       </div>
       <div class="grid">
-        <div class="card">
+        <div class="card a">
           <div>
             <h3>Why Choose __TOOL_A__</h3>
             <ul>__PROS_A__</ul>
           </div>
           <a class="btn" href="__URL_A__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_A__ &rarr;</a>
         </div>
-        <div class="card">
+        <div class="card b">
           <div>
             <h3>Why Choose __TOOL_B__</h3>
             <ul>__PROS_B__</ul>
@@ -122,34 +145,55 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
   <title>AI &amp; SaaS Tool Comparisons (2026) — Side-by-Side Software Reviews</title>
   <meta name="description" content="Objective, side-by-side comparisons of popular AI, automation, productivity, and SaaS tools to help you pick the right software." />
   <link rel="icon" type="image/svg+xml" href="__FAVICON__" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; }
+    :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --indigo: #4f46e5; }
     * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.6; }
-    .hero { background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%); color: #fff; padding: 48px 20px; text-align: center; }
-    .hero h1 { margin: 0 0 10px; font-size: 2.1rem; }
-    .hero p { margin: 0 auto 22px; max-width: 600px; opacity: 0.92; }
-    .search-box { max-width: 460px; margin: 0 auto; }
-    .search-box input { width: 100%; padding: 12px 16px; border-radius: 8px; border: none; font-size: 1rem; outline: none; box-shadow: 0 4px 12px rgba(0,0,0,0.12); }
-    main { max-width: 960px; margin: 32px auto; padding: 0 20px; }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
-    .filter-btn { background: var(--card); border: 1px solid var(--border); padding: 6px 14px; border-radius: 999px; cursor: pointer; font-size: 0.85rem; color: var(--text); }
-    .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.12s, box-shadow 0.12s; }
-    .card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(15,23,42,0.08); border-color: #bfdbfe; }
-    .cat { font-size: 0.78rem; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 8px; }
-    .title { font-size: 1.15rem; font-weight: 700; margin: 0 0 12px; }
-    .read-more { font-size: 0.9rem; font-weight: 600; color: var(--primary); }
-    footer { max-width: 960px; margin: 40px auto; padding: 0 20px; color: var(--muted); font-size: 0.85rem; text-align: center; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(15,23,42,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(255,255,255,0.08); padding: 14px 20px; }
+    .nav { max-width: 1020px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: #fff; text-decoration: none; font-size: 1rem; }
+    .count-pill { background: rgba(255,255,255,0.12); color: #e2e8f0; font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
+    .hero { background: radial-gradient(circle at top center, #1e3a8a 0%, #0f172a 75%); color: #fff; padding: 64px 20px 56px; text-align: center; }
+    .hero-pill { display: inline-block; background: rgba(59,130,246,0.2); border: 1px solid rgba(96,165,250,0.35); color: #93c5fd; font-size: 0.8rem; font-weight: 600; padding: 5px 14px; border-radius: 999px; margin-bottom: 16px; }
+    .hero h1 { margin: 0 0 12px; font-size: 2.5rem; letter-spacing: -0.03em; font-weight: 800; }
+    .hero p { margin: 0 auto 28px; max-width: 580px; color: #cbd5e1; font-size: 1.05rem; }
+    .search-box { max-width: 500px; margin: 0 auto; position: relative; }
+    .search-box svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
+    .search-box input { width: 100%; padding: 14px 18px 14px 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.96); font-size: 0.98rem; outline: none; box-shadow: 0 12px 30px rgba(0,0,0,0.25); }
+    main { max-width: 1020px; margin: 36px auto; padding: 0 20px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+    .filter-btn { background: var(--card); border: 1px solid var(--border); padding: 7px 15px; border-radius: 999px; cursor: pointer; font-size: 0.84rem; font-weight: 500; color: #334155; transition: all 0.15s; }
+    .filter-btn:hover { border-color: #93c5fd; color: var(--primary); }
+    .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 8px rgba(37,99,235,0.25); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; box-shadow: 0 2px 8px rgba(15,23,42,0.03); }
+    .card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(15,23,42,0.08); border-color: #93c5fd; }
+    .cat { display: inline-block; font-size: 0.74rem; font-weight: 700; color: var(--indigo); background: #eef2ff; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 14px; align-self: flex-start; }
+    .vs-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tool-name { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.015em; }
+    .vs-badge { font-size: 0.72rem; font-weight: 800; color: var(--muted); background: #f1f5f9; padding: 2px 8px; border-radius: 6px; text-transform: uppercase; }
+    .read-more { font-size: 0.88rem; font-weight: 600; color: var(--primary); display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid #f1f5f9; }
+    footer { max-width: 1020px; margin: 48px auto; padding: 24px 20px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; text-align: center; }
     footer a { color: var(--muted); }
+    @media (max-width: 640px) { .hero h1 { font-size: 1.85rem; } }
   </style>
 </head>
 <body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="index.html">__LOGO__ <span>AI &amp; SaaS Comparisons</span></a>
+      <span class="count-pill">__COUNT__ Guides</span>
+    </div>
+  </header>
   <section class="hero">
-    <h1>AI &amp; SaaS Tool Comparisons</h1>
-    <p>Side-by-side features, pricing breakdowns, and clear recommendations for modern software tools.</p>
+    <span class="hero-pill">Updated Daily &middot; 2026 Software Directory</span>
+    <h1>Compare AI &amp; SaaS Tools Faster</h1>
+    <p>Side-by-side features, pricing breakdowns, and clear recommendations so you pick the right tool in minutes.</p>
     <div class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input type="text" id="searchInput" placeholder="Search tools (e.g. Notion, Webflow, ClickUp)..." />
     </div>
   </section>
@@ -196,11 +240,12 @@ ABOUT_TEMPLATE = """<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>About &amp; Methodology — AI &amp; SaaS Tool Comparisons</title>
   <link rel="icon" type="image/svg+xml" href="__FAVICON__" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
   <style>
-    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; line-height: 1.7; }
-    main { max-width: 760px; margin: 48px auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 32px; }
-    a { color: #2563eb; }
-    h1 { margin-top: 0; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; line-height: 1.7; }
+    main { max-width: 760px; margin: 48px auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 36px; box-shadow: 0 4px 20px rgba(15,23,42,0.04); }
+    a { color: #2563eb; text-decoration: none; font-weight: 600; }
+    h1 { margin-top: 12px; }
   </style>
 </head>
 <body>
@@ -309,7 +354,7 @@ def render_post(item, data, all_topics):
     pros_a = "\n".join(f"<li>{e(p)}</li>" for p in data["pros_a"])
     pros_b = "\n".join(f"<li>{e(p)}</li>" for p in data["pros_b"])
     faqs_html = "\n".join(
-        f"<div class='faq'><h3>{e(f['q'])}</h3><p>{e(f['a'])}</p></div>"
+        f"<details class='faq'><summary>{e(f['q'])}</summary><p>{e(f['a'])}</p></details>"
         for f in data["faq"]
     )
 
@@ -331,14 +376,14 @@ def render_post(item, data, all_topics):
 
     related = [
         t for t in all_topics if t.get("done") and t["slug"] != item["slug"]
-    ][:4]
+    ][:3]
     related_html = ""
     if related:
         links = "\n".join(
-            f"<li><a href='{e(t['slug'])}.html'>{e(t['tool_a'])} vs {e(t['tool_b'])}</a> ({e(t['category'])})</li>"
+            f"<a class='related-item' href='{e(t['slug'])}.html'>{e(t['tool_a'])} vs {e(t['tool_b'])}<span>{e(t['category'])}</span></a>"
             for t in related
         )
-        related_html = f"<section class='related'><h2>Related Comparisons</h2><ul>{links}</ul></section>"
+        related_html = f"<section class='related'><h2>Related Comparisons</h2><div class='related-grid'>{links}</div></section>"
 
     meta_desc = e(data["verdict"][:155])
     out = POST_TEMPLATE
@@ -347,6 +392,7 @@ def render_post(item, data, all_topics):
         "__META_DESC__": meta_desc,
         "__CANONICAL_TAG__": canonical_tag,
         "__FAVICON__": FAVICON_SVG,
+        "__LOGO__": LOGO_INLINE,
         "__FAQ_SCHEMA__": faq_schema,
         "__CATEGORY__": e(item["category"]),
         "__TODAY__": today,
@@ -379,9 +425,11 @@ def render_index(topics):
 
     cards = [
         f'<a class="card" data-cat="{e(t["category"])}" href="posts/{e(t["slug"])}.html">'
-        f'<div><div class="cat">{e(t["category"])}</div>'
-        f'<div class="title">{e(t["tool_a"])} vs {e(t["tool_b"])}</div></div>'
-        f'<div class="read-more">Compare features &rarr;</div></a>'
+        f'<div><span class="cat">{e(t["category"])}</span>'
+        f'<div class="vs-row"><span class="tool-name">{e(t["tool_a"])}</span>'
+        f'<span class="vs-badge">vs</span>'
+        f'<span class="tool-name">{e(t["tool_b"])}</span></div></div>'
+        f'<div class="read-more"><span>Read comparison</span><span>&rarr;</span></div></a>'
         for t in done_items
     ]
     cards_html = "\n".join(cards) if cards else "<p>First comparison generating soon...</p>"
@@ -389,6 +437,8 @@ def render_index(topics):
     out = INDEX_TEMPLATE
     for k, v in {
         "__FAVICON__": FAVICON_SVG,
+        "__LOGO__": LOGO_INLINE,
+        "__COUNT__": str(len(done_items)),
         "__FILTER_BTNS__": "\n".join(filter_btns),
         "__CARDS_HTML__": cards_html,
         "__YEAR__": year,
