@@ -1,7 +1,47 @@
 [
-  {"slug": "make-vs-zapier", "tool_a": "Make", "tool_b": "Zapier", "category": "Workflow Automation", "url_a": "https://www.make.com", "url_b": "https://zapier.com", "done": false},
-  {"slug": "cursor-vs-windsurf", "tool_a": "Cursor", "tool_b": "Windsurf", "category": "AI Code Editor", "url_a": "https://www.cursor.com", "url_b": "https://codeium.com/windsurf", "done": false},
-  {"slug": "notion-ai-vs-clickup", "tool_a": "Notion AI", "tool_b": "ClickUp Brain", "category": "AI Productivity", "url_a": "https://www.notion.so", "url_b": "https://clickup.com", "done": false},
-  {"slug": "synthesia-vs-heygen", "tool_a": "Synthesia", "tool_b": "HeyGen", "category": "AI Video Generator", "url_a": "https://www.synthesia.io", "url_b": "https://www.heygen.com", "done": false},
-  {"slug": "perplexity-vs-chatgpt", "tool_a": "Perplexity", "tool_b": "ChatGPT", "category": "AI Research & Search", "url_a": "https://www.perplexity.ai", "url_b": "https://chatgpt.com", "done": false}
+  {
+    "slug": "make-vs-zapier",
+    "tool_a": "Make",
+    "tool_b": "Zapier",
+    "category": "Workflow Automation",
+    "url_a": "https://www.make.com",
+    "url_b": "https://zapier.com",
+    "done": true
+  },
+  {
+    "slug": "cursor-vs-windsurf",
+    "tool_a": "Cursor",
+    "tool_b": "Windsurf",
+    "category": "AI Code Editor",
+    "url_a": "https://www.cursor.com",
+    "url_b": "https://codeium.com/windsurf",
+    "done": false
+  },
+  {
+    "slug": "notion-ai-vs-clickup",
+    "tool_a": "Notion AI",
+    "tool_b": "ClickUp Brain",
+    "category": "AI Productivity",
+    "url_a": "https://www.notion.so",
+    "url_b": "https://clickup.com",
+    "done": false
+  },
+  {
+    "slug": "synthesia-vs-heygen",
+    "tool_a": "Synthesia",
+    "tool_b": "HeyGen",
+    "category": "AI Video Generator",
+    "url_a": "https://www.synthesia.io",
+    "url_b": "https://www.heygen.com",
+    "done": false
+  },
+  {
+    "slug": "perplexity-vs-chatgpt",
+    "tool_a": "Perplexity",
+    "tool_b": "ChatGPT",
+    "category": "AI Research & Search",
+    "url_a": "https://www.perplexity.ai",
+    "url_b": "https://chatgpt.com",
+    "done": false
+  }
 ]
