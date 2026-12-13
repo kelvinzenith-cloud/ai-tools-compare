@@ -1026,34 +1026,48 @@ def write_seo_files(topics):
 def main():
     os.makedirs(POSTS_DIR, exist_ok=True)
     topics = load_topics()
-    target = next((t for t in topics if not t.get("done")), None)
-    if not target:
-        topics = refill_topics(topics)
+
+    if os.environ.get("REBUILD_ALL", "").lower() == "true":
+        for t in topics:
+            if t.get("done"):
+                if t.get("type") == "alternatives":
+                    html_out = render_alternatives(t, generate_alternatives(t))
+                else:
+                    html_out = render_post(t, generate_comparison(t), topics)
+                post_path = os.path.join(POSTS_DIR, f"{t['slug']}.html")
+                with open(post_path, "w", encoding="utf-8") as f:
+                    f.write(html_out)
+                print(f"Rebuilt: {post_path}")
+                time.sleep(5)
+    else:
         target = next((t for t in topics if not t.get("done")), None)
         if not target:
-            print("No new topics generated.")
-            return
+            topics = refill_topics(topics)
+            target = next((t for t in topics if not t.get("done")), None)
+            if not target:
+                print("No new topics generated.")
+                return
 
-    if target.get("type") == "alternatives":
-        data = generate_alternatives(target)
-        html_out = render_alternatives(target, data)
-    else:
-        data = generate_comparison(target)
-        html_out = render_post(target, data, topics)
+        if target.get("type") == "alternatives":
+            data = generate_alternatives(target)
+            html_out = render_alternatives(target, data)
+        else:
+            data = generate_comparison(target)
+            html_out = render_post(target, data, topics)
 
-    target["done"] = True
-    post_path = os.path.join(POSTS_DIR, f"{target['slug']}.html")
-    with open(post_path, "w", encoding="utf-8") as f:
-        f.write(html_out)
+        target["done"] = True
+        post_path = os.path.join(POSTS_DIR, f"{target['slug']}.html")
+        with open(post_path, "w", encoding="utf-8") as f:
+            f.write(html_out)
+        save_topics(topics)
+        print(f"Published: {post_path}")
 
-    save_topics(topics)
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(render_index(topics))
     about_out = ABOUT_TEMPLATE.replace("__FAVICON__", FAVICON_SVG).replace("__GA_SNIPPET__", get_ga_snippet())
     with open("about.html", "w", encoding="utf-8") as f:
         f.write(about_out)
     write_seo_files(topics)
-    print(f"Published: {post_path}")
 
 
 if __name__ == "__main__":
