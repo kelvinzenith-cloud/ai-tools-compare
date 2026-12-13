@@ -109,19 +109,31 @@ POST_TEMPLATE = """<!DOCTYPE html>
   <style>
     :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --indigo: #4f46e5; }
     * { box-sizing: border-box; }
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.65; -webkit-font-smoothing: antialiased; }
-    header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 20px; }
-    .nav { max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.65; -webkit-font-smoothing: antialiased; padding-bottom: 82px; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 20px; }
+    .nav { max-width: 920px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
     .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; font-size: 1rem; letter-spacing: -0.01em; }
-    .back-btn { color: var(--primary); text-decoration: none; font-size: 0.88rem; font-weight: 600; padding: 6px 12px; border-radius: 8px; background: #eff6ff; transition: background 0.15s; }
-    .back-btn:hover { background: #dbeafe; }
-    main { max-width: 900px; margin: 32px auto; padding: 0 20px; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .back-btn, .copy-btn { color: var(--primary); text-decoration: none; font-size: 0.85rem; font-weight: 600; padding: 6px 12px; border-radius: 8px; background: #eff6ff; border: none; cursor: pointer; transition: background 0.15s; }
+    .back-btn:hover, .copy-btn:hover { background: #dbeafe; }
+    main { max-width: 920px; margin: 32px auto; padding: 0 20px; }
     .article-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 36px; box-shadow: 0 4px 20px rgba(15,23,42,0.04); }
     .badge { display: inline-block; background: #eef2ff; color: var(--indigo); font-size: 0.78rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; letter-spacing: 0.02em; text-transform: uppercase; }
     h1 { margin: 14px 0 8px; font-size: 2.1rem; line-height: 1.22; letter-spacing: -0.025em; font-weight: 800; }
-    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+    .jump-nav { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+    .jump-nav a { font-size: 0.82rem; font-weight: 600; color: #334155; background: #f1f5f9; padding: 5px 12px; border-radius: 999px; text-decoration: none; transition: all 0.15s; }
+    .jump-nav a:hover { background: #e2e8f0; color: var(--primary); }
     .verdict { background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%); padding: 18px 22px; border-left: 4px solid var(--primary); border-radius: 10px; margin-bottom: 28px; font-size: 1rem; }
-    h2 { font-size: 1.35rem; letter-spacing: -0.015em; margin: 32px 0 14px; }
+    h2 { font-size: 1.35rem; letter-spacing: -0.015em; margin: 32px 0 14px; scroll-margin-top: 76px; }
+    .quiz-box { background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%); border: 1px solid #bfdbfe; border-radius: 14px; padding: 22px 24px; margin-bottom: 28px; }
+    .quiz-box h3 { margin: 0 0 10px; font-size: 1.08rem; }
+    .quiz-opts { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+    .quiz-btn { background: #fff; border: 1px solid var(--border); padding: 8px 14px; border-radius: 9px; font-size: 0.88rem; font-weight: 600; cursor: pointer; color: var(--text); transition: all 0.15s; }
+    .quiz-btn:hover, .quiz-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .quiz-result { background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .quiz-result.show { display: flex; }
     .scorecard { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; margin-bottom: 28px; }
     .score-row { margin-bottom: 14px; }
     .score-row:last-child { margin-bottom: 0; }
@@ -140,14 +152,17 @@ POST_TEMPLATE = """<!DOCTYPE html>
     .card { border: 1px solid var(--border); border-radius: 14px; padding: 24px; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 10px rgba(15,23,42,0.03); }
     .card.a { border-top: 4px solid var(--primary); }
     .card.b { border-top: 4px solid var(--indigo); }
-    .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .card-head img { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: #fff; padding: 2px; object-fit: contain; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+    .card-title { display: flex; align-items: center; gap: 10px; }
+    .card-title img { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: #fff; padding: 2px; object-fit: contain; }
+    .tier-pill { font-size: 0.72rem; font-weight: 700; background: #ecfdf5; color: #059669; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
     .card h3 { margin: 0; font-size: 1.15rem; }
     .card ul { list-style: none; padding: 0; margin: 0 0 22px; }
     .card li { position: relative; padding-left: 24px; margin-bottom: 10px; color: #334155; font-size: 0.95rem; }
     .card li::before { content: "✓"; position: absolute; left: 0; color: #10b981; font-weight: 800; }
-    .btn { display: block; background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); color: #fff; padding: 12px 18px; border-radius: 10px; text-decoration: none; font-weight: 600; text-align: center; box-shadow: 0 4px 12px rgba(37,99,235,0.22); transition: transform 0.12s, box-shadow 0.12s; }
+    .btn { display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); color: #fff; padding: 12px 18px; border-radius: 10px; text-decoration: none; font-weight: 600; text-align: center; box-shadow: 0 4px 12px rgba(37,99,235,0.22); transition: transform 0.12s, box-shadow 0.12s; }
     .btn:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,0.3); }
+    .btn-block { display: block; width: 100%; }
     .calc-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin: 28px 0 34px; }
     .calc-controls { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; justify-content: space-between; margin-bottom: 18px; }
     .calc-slider { flex: 1; min-width: 220px; }
@@ -173,16 +188,24 @@ POST_TEMPLATE = """<!DOCTYPE html>
     .related-item { display: block; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; text-decoration: none; color: var(--text); font-weight: 600; font-size: 0.92rem; transition: border-color 0.15s; }
     .related-item:hover { border-color: var(--primary); color: var(--primary); }
     .related-item span { display: block; font-size: 0.78rem; color: var(--muted); font-weight: 500; margin-top: 2px; }
-    footer { max-width: 900px; margin: 32px auto 48px; padding: 0 20px; color: var(--muted); font-size: 0.85rem; text-align: center; }
+    .sticky-cta { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: rgba(15,23,42,0.94); backdrop-filter: blur(10px); border-top: 1px solid rgba(255,255,255,0.1); padding: 10px 20px; }
+    .sticky-inner { max-width: 920px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .sticky-label { color: #e2e8f0; font-size: 0.88rem; font-weight: 600; }
+    .sticky-btns { display: flex; gap: 10px; }
+    .sticky-btns a { padding: 8px 16px; font-size: 0.85rem; border-radius: 8px; }
+    footer { max-width: 920px; margin: 32px auto 24px; padding: 0 20px; color: var(--muted); font-size: 0.85rem; text-align: center; }
     footer a { color: var(--muted); }
-    @media (max-width: 640px) { .article-card { padding: 22px; } h1 { font-size: 1.6rem; } }
+    @media (max-width: 640px) { .article-card { padding: 22px; } h1 { font-size: 1.6rem; } .sticky-label { display: none; } .sticky-inner { justify-content: center; } }
   </style>
 </head>
 <body>
   <header>
     <div class="nav">
       <a class="brand" href="../index.html">__LOGO__ <span>AI &amp; SaaS Comparisons</span></a>
-      <a class="back-btn" href="../index.html">&larr; All Comparisons</a>
+      <div class="nav-actions">
+        <button type="button" class="copy-btn" id="copyLinkBtn">Share Link</button>
+        <a class="back-btn" href="../index.html">&larr; All</a>
+      </div>
     </div>
   </header>
   <main>
@@ -190,10 +213,32 @@ POST_TEMPLATE = """<!DOCTYPE html>
       <span class="badge">__CATEGORY__</span>
       <h1>__TITLE__</h1>
       <p class="meta">Updated __TODAY__ &middot; Independent Software Review</p>
+      <div class="jump-nav">
+        <a href="#sec-quiz">Quick Finder</a>
+        <a href="#sec-scores">Scorecard</a>
+        <a href="#sec-table">Comparison Table</a>
+        <a href="#sec-calc">Cost Estimator</a>
+        <a href="#sec-faq">FAQ</a>
+      </div>
       <div class="verdict"><strong>Quick Verdict:</strong> __VERDICT__</div>
-      <h2>Quick Scorecard</h2>
+
+      <section id="sec-quiz" class="quiz-box">
+        <h3>Which one fits you best? Pick your top priority:</h3>
+        <div class="quiz-opts">
+          <button type="button" class="quiz-btn" data-pick="free">Best Free / Budget Option</button>
+          <button type="button" class="quiz-btn" data-pick="ai">Strongest AI &amp; Automation</button>
+          <button type="button" class="quiz-btn" data-pick="easy">Easiest for Beginners</button>
+        </div>
+        <div class="quiz-result" id="quizResult">
+          <div id="quizText" style="font-size:0.94rem;font-weight:600;"></div>
+          <a id="quizLink" class="btn aff-btn" data-tool="" href="#" target="_blank" rel="nofollow sponsored noopener">Start Free &rarr;</a>
+        </div>
+      </section>
+
+      <h2 id="sec-scores">Quick Scorecard</h2>
       <div class="scorecard">__SCORES_HTML__</div>
-      <h2>Side-by-Side Comparison</h2>
+
+      <h2 id="sec-table">Side-by-Side Comparison</h2>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Feature</th><th>__TOOL_A__</th><th>__TOOL_B__</th></tr></thead>
@@ -203,21 +248,27 @@ POST_TEMPLATE = """<!DOCTYPE html>
       <div class="grid">
         <div class="card a">
           <div>
-            <div class="card-head">__LOGO_A__<h3>Why Choose __TOOL_A__</h3></div>
+            <div class="card-head">
+              <div class="card-title">__LOGO_A__<h3>__TOOL_A__</h3></div>
+              __BADGE_A__
+            </div>
             <ul>__PROS_A__</ul>
           </div>
-          <a class="btn aff-btn" data-tool="__TOOL_A__" href="__URL_A__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_A__ &rarr;</a>
+          <a class="btn btn-block aff-btn" data-tool="__TOOL_A__" href="__URL_A__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_A__ Free &rarr;</a>
         </div>
         <div class="card b">
           <div>
-            <div class="card-head">__LOGO_B__<h3>Why Choose __TOOL_B__</h3></div>
+            <div class="card-head">
+              <div class="card-title">__LOGO_B__<h3>__TOOL_B__</h3></div>
+              __BADGE_B__
+            </div>
             <ul>__PROS_B__</ul>
           </div>
-          <a class="btn aff-btn" data-tool="__TOOL_B__" href="__URL_B__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_B__ &rarr;</a>
+          <a class="btn btn-block aff-btn" data-tool="__TOOL_B__" href="__URL_B__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_B__ Free &rarr;</a>
         </div>
       </div>
 
-      <h2>Team Cost Estimator</h2>
+      <h2 id="sec-calc">Team Cost Estimator</h2>
       <div class="calc-box">
         <div class="calc-controls">
           <div class="calc-slider">
@@ -244,7 +295,7 @@ POST_TEMPLATE = """<!DOCTYPE html>
         <p class="calc-note">Estimates are based on typical entry paid tiers; always verify current pricing on each vendor's official site.</p>
       </div>
 
-      <h2>Frequently Asked Questions</h2>
+      <h2 id="sec-faq">Frequently Asked Questions</h2>
       __FAQS_HTML__
     </article>
     __RELATED_HTML__
@@ -253,6 +304,15 @@ POST_TEMPLATE = """<!DOCTYPE html>
     <p><strong>Affiliate Disclosure:</strong> Some links on this page are affiliate links. If you sign up or purchase through them, we may earn a commission at no extra cost to you.</p>
     <p>&copy; __YEAR__ AI &amp; SaaS Tool Comparisons &middot; <a href="../about.html">About &amp; Methodology</a></p>
   </footer>
+  <div class="sticky-cta">
+    <div class="sticky-inner">
+      <span class="sticky-label">Ready to test? Compare live plans:</span>
+      <div class="sticky-btns">
+        <a class="btn aff-btn" data-tool="__TOOL_A__" href="__URL_A__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_A__ &rarr;</a>
+        <a class="btn aff-btn" data-tool="__TOOL_B__" href="__URL_B__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_B__ &rarr;</a>
+      </div>
+    </div>
+  </div>
   <script>
     (function() {
       const baseA = __PRICE_A__;
@@ -286,6 +346,30 @@ POST_TEMPLATE = """<!DOCTYPE html>
       }));
       update();
 
+      const quizMap = __QUIZ_JSON__;
+      const qBtns = document.querySelectorAll('.quiz-btn');
+      const qRes = document.getElementById('quizResult');
+      const qText = document.getElementById('quizText');
+      const qLink = document.getElementById('quizLink');
+      qBtns.forEach(b => b.addEventListener('click', () => {
+        qBtns.forEach(x => x.classList.remove('active'));
+        b.classList.add('active');
+        const pick = quizMap[b.dataset.pick];
+        qText.textContent = 'Recommended pick: ' + pick.name + ' — ' + pick.reason;
+        qLink.href = pick.url;
+        qLink.dataset.tool = pick.name;
+        qLink.textContent = 'Try ' + pick.name + ' →';
+        qRes.classList.add('show');
+      }));
+
+      const copyBtn = document.getElementById('copyLinkBtn');
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard.writeText(window.location.href).then(() => {
+          copyBtn.textContent = 'Copied!';
+          setTimeout(() => { copyBtn.textContent = 'Share Link'; }, 1800);
+        });
+      });
+
       document.querySelectorAll('.aff-btn').forEach(el => {
         el.addEventListener('click', () => {
           if (typeof gtag === 'function') {
@@ -316,11 +400,11 @@ ALT_TEMPLATE = """<!DOCTYPE html>
     :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --indigo: #4f46e5; }
     * { box-sizing: border-box; }
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.65; }
-    header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 20px; }
-    .nav { max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.88); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 20px; }
+    .nav { max-width: 920px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
     .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; }
     .back-btn { color: var(--primary); text-decoration: none; font-size: 0.88rem; font-weight: 600; padding: 6px 12px; border-radius: 8px; background: #eff6ff; }
-    main { max-width: 900px; margin: 32px auto; padding: 0 20px; }
+    main { max-width: 920px; margin: 32px auto; padding: 0 20px; }
     .article-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 36px; box-shadow: 0 4px 20px rgba(15,23,42,0.04); }
     .badge { display: inline-block; background: #eef2ff; color: var(--indigo); font-size: 0.78rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; text-transform: uppercase; }
     h1 { margin: 14px 0 8px; font-size: 2.05rem; font-weight: 800; letter-spacing: -0.025em; }
@@ -333,7 +417,7 @@ ALT_TEMPLATE = """<!DOCTYPE html>
     .btn { display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); color: #fff; padding: 10px 18px; border-radius: 9px; text-decoration: none; font-weight: 600; font-size: 0.92rem; }
     details.faq { border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 12px; background: #fcfcfd; }
     details.faq summary { font-weight: 600; cursor: pointer; }
-    footer { max-width: 900px; margin: 32px auto 48px; padding: 0 20px; color: var(--muted); font-size: 0.85rem; text-align: center; }
+    footer { max-width: 920px; margin: 32px auto 48px; padding: 0 20px; color: var(--muted); font-size: 0.85rem; text-align: center; }
     footer a { color: var(--muted); }
   </style>
 </head>
@@ -393,14 +477,18 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     .hero-pill { display: inline-block; background: rgba(59,130,246,0.2); border: 1px solid rgba(96,165,250,0.35); color: #93c5fd; font-size: 0.8rem; font-weight: 600; padding: 5px 14px; border-radius: 999px; margin-bottom: 16px; }
     .hero h1 { margin: 0 0 12px; font-size: 2.5rem; letter-spacing: -0.03em; font-weight: 800; }
     .hero p { margin: 0 auto 26px; max-width: 580px; color: #cbd5e1; font-size: 1.05rem; }
-    .search-box { max-width: 500px; margin: 0 auto 28px; position: relative; }
-    .search-box svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
-    .search-box input { width: 100%; padding: 14px 18px 14px 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.96); font-size: 0.98rem; outline: none; box-shadow: 0 12px 30px rgba(0,0,0,0.25); }
+    .search-box { max-width: 540px; margin: 0 auto 28px; position: relative; display: flex; align-items: center; }
+    .search-box svg { position: absolute; left: 16px; color: #94a3b8; pointer-events: none; }
+    .search-box input { width: 100%; padding: 14px 72px 14px 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.96); font-size: 0.98rem; outline: none; box-shadow: 0 12px 30px rgba(0,0,0,0.25); }
+    .clear-btn { position: absolute; right: 10px; background: #e2e8f0; border: none; color: #334155; font-size: 0.78rem; font-weight: 600; padding: 6px 10px; border-radius: 7px; cursor: pointer; display: none; }
     .logo-strip { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 680px; margin: 0 auto; }
     .logo-strip img { width: 34px; height: 34px; border-radius: 9px; background: #fff; padding: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.25); object-fit: contain; }
     main { max-width: 1020px; margin: 36px auto; padding: 0 20px; }
     .section-title { font-size: 1.15rem; font-weight: 700; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
     .featured-wrap { margin-bottom: 36px; }
+    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+    .result-meta { font-size: 0.88rem; color: var(--muted); font-weight: 600; }
+    .sort-select { padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: #fff; font-size: 0.85rem; font-weight: 600; color: var(--text); cursor: pointer; }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
     .filter-btn { background: var(--card); border: 1px solid var(--border); padding: 7px 15px; border-radius: 999px; cursor: pointer; font-size: 0.84rem; font-weight: 500; color: #334155; transition: all 0.15s; }
     .filter-btn:hover { border-color: #93c5fd; color: var(--primary); }
@@ -410,11 +498,12 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     .card.featured { border-color: #bfdbfe; background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%); }
     .card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(15,23,42,0.08); border-color: #93c5fd; }
     .cat { display: inline-block; font-size: 0.74rem; font-weight: 700; color: var(--indigo); background: #eef2ff; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 14px; align-self: flex-start; }
-    .vs-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .vs-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
     .tool-chip { display: inline-flex; align-items: center; gap: 7px; }
     .tool-chip img { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: #fff; padding: 2px; object-fit: contain; }
     .tool-name { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.015em; }
     .vs-badge { font-size: 0.72rem; font-weight: 800; color: var(--muted); background: #f1f5f9; padding: 2px 8px; border-radius: 6px; text-transform: uppercase; }
+    .card-tags { font-size: 0.78rem; color: var(--muted); margin-bottom: 14px; }
     .read-more { font-size: 0.88rem; font-weight: 600; color: var(--primary); display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid #f1f5f9; }
     footer { max-width: 1020px; margin: 48px auto; padding: 24px 20px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; text-align: center; }
     footer a { color: var(--muted); }
@@ -431,16 +520,26 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
   <section class="hero">
     <span class="hero-pill">Updated Daily &middot; 2026 Software Directory</span>
     <h1>Compare AI &amp; SaaS Tools Faster</h1>
-    <p>Side-by-side features, pricing breakdowns, and clear recommendations so you pick the right tool in minutes.</p>
+    <p>Side-by-side features, interactive cost estimators, and clear recommendations so you pick the right tool in minutes.</p>
     <div class="search-box">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-      <input type="text" id="searchInput" placeholder="Search tools (e.g. Notion, Webflow, ClickUp)..." />
+      <input type="text" id="searchInput" placeholder="Search tools, categories, or keywords (e.g. Notion, SEO, Video)..." />
+      <button type="button" class="clear-btn" id="clearBtn">Clear</button>
     </div>
     <div class="logo-strip">__HERO_LOGOS__</div>
   </section>
   <main>
     __FEATURED_HTML__
-    <h2 class="section-title">All Comparisons &amp; Guides</h2>
+    <div class="toolbar">
+      <h2 class="section-title" style="margin:0;">All Comparisons &amp; Guides</h2>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <span class="result-meta" id="resultCount"></span>
+        <select class="sort-select" id="sortSelect">
+          <option value="default">Sort: Featured Order</option>
+          <option value="az">Sort: A &rarr; Z</option>
+        </select>
+      </div>
+    </div>
     <div class="filters" id="filters">__FILTER_BTNS__</div>
     <div class="cards" id="cardsGrid">__CARDS_HTML__</div>
   </main>
@@ -450,19 +549,39 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
   </footer>
   <script>
     const searchInput = document.getElementById('searchInput');
+    const clearBtn = document.getElementById('clearBtn');
+    const grid = document.getElementById('cardsGrid');
     const cards = Array.from(document.querySelectorAll('#cardsGrid .card'));
     const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
+    const sortSelect = document.getElementById('sortSelect');
+    const resultCount = document.getElementById('resultCount');
     let activeCat = 'all';
 
     function applyFilter() {
       const q = searchInput.value.toLowerCase().trim();
+      clearBtn.style.display = q ? 'block' : 'none';
+      let visible = 0;
       cards.forEach(c => {
         const matchCat = activeCat === 'all' || c.dataset.cat === activeCat;
-        const matchText = c.textContent.toLowerCase().includes(q);
-        c.style.display = (matchCat && matchText) ? 'flex' : 'none';
+        const matchText = c.textContent.toLowerCase().includes(q) || (c.dataset.cat || '').toLowerCase().includes(q);
+        const show = matchCat && matchText;
+        c.style.display = show ? 'flex' : 'none';
+        if (show) visible++;
       });
+      resultCount.textContent = 'Showing ' + visible + (visible === 1 ? ' guide' : ' guides');
     }
 
+    sortSelect.addEventListener('change', () => {
+      const sorted = [...cards].sort((a, b) => {
+        if (sortSelect.value === 'az') {
+          return (a.dataset.title || '').localeCompare(b.dataset.title || '');
+        }
+        return parseInt(a.dataset.idx, 10) - parseInt(b.dataset.idx, 10);
+      });
+      sorted.forEach(c => grid.appendChild(c));
+    });
+
+    clearBtn.addEventListener('click', () => { searchInput.value = ''; applyFilter(); });
     searchInput.addEventListener('input', applyFilter);
     filterBtns.forEach(btn => {
       btn.addEventListener('click', () => {
@@ -472,6 +591,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
         applyFilter();
       });
     });
+    applyFilter();
   </script>
 </body>
 </html>"""
@@ -592,6 +712,9 @@ Return ONLY valid JSON with:
 - "verdict": 2-sentence summary
 - "est_price_a": starting paid monthly USD price per user as number (or 0)
 - "est_price_b": starting paid monthly USD price per user as number (or 0)
+- "free_badge_a": short badge like "Free Plan" or "Free Trial" (or "")
+- "free_badge_b": short badge like "Free Plan" or "Free Trial" (or "")
+- "quiz": {{"free": {{"pick": "a" or "b", "reason": "short reason"}}, "ai": {{"pick": "a" or "b", "reason": "short reason"}}, "easy": {{"pick": "a" or "b", "reason": "short reason"}}}}
 - "scores": list of 4 objects [{{"metric": "Ease of Use", "a": 8, "b": 9}}, ...] with integers 1-10 for Ease of Use, Value for Money, AI Features, Integrations
 - "rows": list of 5 objects with "feature", "a", "b"
 - "pros_a": 3 short bullet strings
@@ -664,6 +787,21 @@ def render_post(item, data, all_topics):
         for s in scores
     )
 
+    q_raw = data.get("quiz") or {}
+    quiz_map = {}
+    for key, fallback in [("free", "Great entry pricing"), ("ai", "Stronger AI & automation"), ("easy", "Faster learning curve")]:
+        entry = q_raw.get(key) or {}
+        pick = str(entry.get("pick", "a")).lower()
+        is_b = pick == "b"
+        quiz_map[key] = {
+            "name": item["tool_b"] if is_b else item["tool_a"],
+            "url": item["url_b"] if is_b else item["url_a"],
+            "reason": entry.get("reason") or fallback,
+        }
+
+    badge_a = f"<span class='tier-pill'>{e(data['free_badge_a'])}</span>" if data.get("free_badge_a") else ""
+    badge_b = f"<span class='tier-pill'>{e(data['free_badge_b'])}</span>" if data.get("free_badge_b") else ""
+
     rows_html = "\n".join(
         f"<tr><td><strong>{e(r['feature'])}</strong></td><td>{e(r['a'])}</td><td>{e(r['b'])}</td></tr>"
         for r in data["rows"]
@@ -705,10 +843,13 @@ def render_post(item, data, all_topics):
         "__GA_SNIPPET__": get_ga_snippet(),
         "__LOGO_A__": logo_img(item["tool_a"], item["url_a"]),
         "__LOGO_B__": logo_img(item["tool_b"], item["url_b"]),
+        "__BADGE_A__": badge_a,
+        "__BADGE_B__": badge_b,
         "__FAQ_SCHEMA__": faq_schema,
         "__CATEGORY__": e(item["category"]),
         "__TODAY__": today,
         "__VERDICT__": e(data["verdict"]),
+        "__QUIZ_JSON__": json.dumps(quiz_map, ensure_ascii=False),
         "__SCORES_HTML__": scores_html,
         "__TOOL_A__": e(item["tool_a"]),
         "__TOOL_B__": e(item["tool_b"]),
@@ -786,13 +927,13 @@ def card_title(t):
     return f"{t['tool_a']} vs {t['tool_b']}"
 
 
-def build_card(t, featured=False):
+def build_card(t, idx=0, featured=False):
     e = html.escape
     cls = "card featured" if featured else "card"
+    title_str = card_title(t)
     if t.get("type") == "alternatives":
-        body = (
-            f'<div class="vs-row"><span class="tool-name">Best {e(t["target"])} Alternatives</span></div>'
-        )
+        body = f'<div class="vs-row"><span class="tool-name">{e(title_str)}</span></div>'
+        tags = "Roundup &middot; Top 3 Alternatives"
     else:
         body = (
             f'<div class="vs-row">'
@@ -801,9 +942,10 @@ def build_card(t, featured=False):
             f'<span class="tool-chip">{logo_img(t["tool_b"], t["url_b"])}<span class="tool-name">{e(t["tool_b"])}</span></span>'
             f'</div>'
         )
+        tags = "Scorecard &middot; Pricing &middot; Cost Estimator"
     return (
-        f'<a class="{cls}" data-cat="{e(t["category"])}" href="posts/{e(t["slug"])}.html">'
-        f'<div><span class="cat">{e(t["category"])}</span>{body}</div>'
+        f'<a class="{cls}" data-idx="{idx}" data-title="{e(title_str)}" data-cat="{e(t["category"])}" href="posts/{e(t["slug"])}.html">'
+        f'<div><span class="cat">{e(t["category"])}</span>{body}<div class="card-tags">{tags}</div></div>'
         f'<div class="read-more"><span>Read guide</span><span>&rarr;</span></div></a>'
     )
 
@@ -839,10 +981,10 @@ def render_index(topics):
     featured_items = [t for t in done_items if is_featured(t)][:3]
     featured_html = ""
     if featured_items:
-        fcards = "\n".join(build_card(t, featured=True) for t in featured_items)
+        fcards = "\n".join(build_card(t, idx=i, featured=True) for i, t in enumerate(featured_items))
         featured_html = f'<section class="featured-wrap"><h2 class="section-title">&#11088; Top Featured Picks</h2><div class="cards">{fcards}</div></section>'
 
-    cards = [build_card(t) for t in done_items]
+    cards = [build_card(t, idx=i) for i, t in enumerate(done_items)]
     cards_html = "\n".join(cards) if cards else "<p>First comparison generating soon...</p>"
 
     out = INDEX_TEMPLATE
