@@ -3,7 +3,13 @@ name: Daily AI Comparison Publisher
 on:
   schedule:
     - cron: '0 19 * * *' # Runs daily at 03:00 HKT
-  workflow_dispatch:     # Allows manual test run
+  workflow_dispatch:
+    inputs:
+      rebuild_all:
+        description: '一次過翻新所有已發佈嘅舊頁面'
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   publish:
@@ -22,6 +28,7 @@ jobs:
       - name: Generate comparison page
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          REBUILD_ALL: ${{ inputs.rebuild_all }}
         run: python generate.py
 
       - name: Commit and push changes
