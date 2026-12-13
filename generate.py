@@ -2,11 +2,71 @@ import html
 import json
 import os
 from datetime import datetime, timezone
+from urllib.parse import urlparse
 from google import genai
 from google.genai import types
 
 TOPICS_FILE = "topics.json"
 POSTS_DIR = "posts"
+
+TOOL_DOMAINS = {
+    "make": "make.com",
+    "zapier": "zapier.com",
+    "cursor": "cursor.com",
+    "windsurf": "codeium.com",
+    "notion ai": "notion.so",
+    "notion": "notion.so",
+    "clickup brain": "clickup.com",
+    "clickup": "clickup.com",
+    "synthesia": "synthesia.io",
+    "heygen": "heygen.com",
+    "perplexity": "perplexity.ai",
+    "chatgpt": "chatgpt.com",
+    "n8n": "n8n.io",
+    "elevenlabs": "elevenlabs.io",
+    "murf ai": "murf.ai",
+    "descript": "descript.com",
+    "capcut": "capcut.com",
+    "runway": "runwayml.com",
+    "kling ai": "klingai.com",
+    "midjourney": "midjourney.com",
+    "ideogram": "ideogram.ai",
+    "jasper": "jasper.ai",
+    "copy.ai": "copy.ai",
+    "grammarly": "grammarly.com",
+    "quillbot": "quillbot.com",
+    "otter.ai": "otter.ai",
+    "fireflies.ai": "fireflies.ai",
+    "beehiiv": "beehiiv.com",
+    "kit (convertkit)": "kit.com",
+    "getresponse": "getresponse.com",
+    "activecampaign": "activecampaign.com",
+    "hubspot": "hubspot.com",
+    "pipedrive": "pipedrive.com",
+    "monday.com": "monday.com",
+    "asana": "asana.com",
+    "webflow": "webflow.com",
+    "framer": "framer.com",
+    "shopify": "shopify.com",
+    "woocommerce": "woocommerce.com",
+    "supabase": "supabase.com",
+    "firebase": "firebase.google.com",
+    "vercel": "vercel.com",
+    "netlify": "netlify.com",
+    "semrush": "semrush.com",
+    "ahrefs": "ahrefs.com",
+    "surfer seo": "surferseo.com",
+    "frase": "frase.io",
+    "canva": "canva.com",
+    "adobe express": "adobe.com",
+    "loom": "loom.com",
+    "tella": "tella.tv",
+    "airtable": "airtable.com",
+    "1password": "1password.com",
+    "bitwarden": "bitwarden.com",
+    "nordvpn": "nordvpn.com",
+    "surfshark": "surfshark.com",
+}
 
 FAVICON_SVG = (
     "data:image/svg+xml,"
@@ -67,7 +127,9 @@ POST_TEMPLATE = """<!DOCTYPE html>
     .card { border: 1px solid var(--border); border-radius: 14px; padding: 24px; background: #ffffff; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 2px 10px rgba(15,23,42,0.03); }
     .card.a { border-top: 4px solid var(--primary); }
     .card.b { border-top: 4px solid var(--indigo); }
-    .card h3 { margin: 0 0 14px; font-size: 1.15rem; }
+    .card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .card-head img { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: #fff; padding: 2px; object-fit: contain; }
+    .card h3 { margin: 0; font-size: 1.15rem; }
     .card ul { list-style: none; padding: 0; margin: 0 0 22px; }
     .card li { position: relative; padding-left: 24px; margin-bottom: 10px; color: #334155; font-size: 0.95rem; }
     .card li::before { content: "✓"; position: absolute; left: 0; color: #10b981; font-weight: 800; }
@@ -126,14 +188,14 @@ POST_TEMPLATE = """<!DOCTYPE html>
       <div class="grid">
         <div class="card a">
           <div>
-            <h3>Why Choose __TOOL_A__</h3>
+            <div class="card-head">__LOGO_A__<h3>Why Choose __TOOL_A__</h3></div>
             <ul>__PROS_A__</ul>
           </div>
           <a class="btn" href="__URL_A__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_A__ &rarr;</a>
         </div>
         <div class="card b">
           <div>
-            <h3>Why Choose __TOOL_B__</h3>
+            <div class="card-head">__LOGO_B__<h3>Why Choose __TOOL_B__</h3></div>
             <ul>__PROS_B__</ul>
           </div>
           <a class="btn" href="__URL_B__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_B__ &rarr;</a>
@@ -232,24 +294,28 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     .nav { max-width: 1020px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
     .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: #fff; text-decoration: none; font-size: 1rem; }
     .count-pill { background: rgba(255,255,255,0.12); color: #e2e8f0; font-size: 0.78rem; font-weight: 600; padding: 4px 10px; border-radius: 999px; }
-    .hero { background: radial-gradient(circle at top center, #1e3a8a 0%, #0f172a 75%); color: #fff; padding: 64px 20px 56px; text-align: center; }
+    .hero { background: radial-gradient(circle at top center, #1e3a8a 0%, #0f172a 75%); color: #fff; padding: 60px 20px 52px; text-align: center; }
     .hero-pill { display: inline-block; background: rgba(59,130,246,0.2); border: 1px solid rgba(96,165,250,0.35); color: #93c5fd; font-size: 0.8rem; font-weight: 600; padding: 5px 14px; border-radius: 999px; margin-bottom: 16px; }
     .hero h1 { margin: 0 0 12px; font-size: 2.5rem; letter-spacing: -0.03em; font-weight: 800; }
-    .hero p { margin: 0 auto 28px; max-width: 580px; color: #cbd5e1; font-size: 1.05rem; }
-    .search-box { max-width: 500px; margin: 0 auto; position: relative; }
+    .hero p { margin: 0 auto 26px; max-width: 580px; color: #cbd5e1; font-size: 1.05rem; }
+    .search-box { max-width: 500px; margin: 0 auto 28px; position: relative; }
     .search-box svg { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #94a3b8; }
     .search-box input { width: 100%; padding: 14px 18px 14px 44px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.15); background: rgba(255,255,255,0.96); font-size: 0.98rem; outline: none; box-shadow: 0 12px 30px rgba(0,0,0,0.25); }
+    .logo-strip { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 680px; margin: 0 auto; }
+    .logo-strip img { width: 34px; height: 34px; border-radius: 9px; background: #fff; padding: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.25); object-fit: contain; }
     main { max-width: 1020px; margin: 36px auto; padding: 0 20px; }
     .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
     .filter-btn { background: var(--card); border: 1px solid var(--border); padding: 7px 15px; border-radius: 999px; cursor: pointer; font-size: 0.84rem; font-weight: 500; color: #334155; transition: all 0.15s; }
     .filter-btn:hover { border-color: #93c5fd; color: var(--primary); }
     .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 8px rgba(37,99,235,0.25); }
-    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 20px; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; box-shadow: 0 2px 8px rgba(15,23,42,0.03); }
     .card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(15,23,42,0.08); border-color: #93c5fd; }
     .cat { display: inline-block; font-size: 0.74rem; font-weight: 700; color: var(--indigo); background: #eef2ff; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 14px; align-self: flex-start; }
-    .vs-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
-    .tool-name { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.015em; }
+    .vs-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tool-chip { display: inline-flex; align-items: center; gap: 7px; }
+    .tool-chip img { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: #fff; padding: 2px; object-fit: contain; }
+    .tool-name { font-size: 1.08rem; font-weight: 700; letter-spacing: -0.015em; }
     .vs-badge { font-size: 0.72rem; font-weight: 800; color: var(--muted); background: #f1f5f9; padding: 2px 8px; border-radius: 6px; text-transform: uppercase; }
     .read-more { font-size: 0.88rem; font-weight: 600; color: var(--primary); display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid #f1f5f9; }
     footer { max-width: 1020px; margin: 48px auto; padding: 24px 20px 0; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; text-align: center; }
@@ -272,6 +338,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
       <input type="text" id="searchInput" placeholder="Search tools (e.g. Notion, Webflow, ClickUp)..." />
     </div>
+    <div class="logo-strip">__HERO_LOGOS__</div>
   </section>
   <main>
     <div class="filters" id="filters">__FILTER_BTNS__</div>
@@ -350,6 +417,23 @@ def get_base_url():
             return f"https://{owner}.github.io/"
         return f"https://{owner}.github.io/{name}/"
     return ""
+
+
+def get_domain(tool_name, url):
+    key = tool_name.strip().lower()
+    if key in TOOL_DOMAINS:
+        return TOOL_DOMAINS[key]
+    parsed = urlparse(url or "")
+    return parsed.netloc.replace("www.", "")
+
+
+def logo_img(tool_name, url):
+    domain = get_domain(tool_name, url)
+    if not domain:
+        return ""
+    e = html.escape
+    src = f"https://www.google.com/s2/favicons?domain={e(domain)}&sz=128"
+    return f'<img src="{src}" alt="{e(tool_name)} logo" loading="lazy" onerror="this.style.display=\'none\'" />'
 
 
 def load_topics():
@@ -479,6 +563,8 @@ def render_post(item, data, all_topics):
         "__CANONICAL_TAG__": canonical_tag,
         "__FAVICON__": FAVICON_SVG,
         "__LOGO__": LOGO_INLINE,
+        "__LOGO_A__": logo_img(item["tool_a"], item["url_a"]),
+        "__LOGO_B__": logo_img(item["tool_b"], item["url_b"]),
         "__FAQ_SCHEMA__": faq_schema,
         "__CATEGORY__": e(item["category"]),
         "__TODAY__": today,
@@ -511,12 +597,23 @@ def render_index(topics):
         for c in categories
     ]
 
+    seen_tools = set()
+    hero_logos = []
+    for t in topics:
+        for name_key, url_key in [("tool_a", "url_a"), ("tool_b", "url_b")]:
+            nm = t[name_key]
+            if nm not in seen_tools and len(hero_logos) < 12:
+                seen_tools.add(nm)
+                hero_logos.append(logo_img(nm, t[url_key]))
+
     cards = [
         f'<a class="card" data-cat="{e(t["category"])}" href="posts/{e(t["slug"])}.html">'
         f'<div><span class="cat">{e(t["category"])}</span>'
-        f'<div class="vs-row"><span class="tool-name">{e(t["tool_a"])}</span>'
+        f'<div class="vs-row">'
+        f'<span class="tool-chip">{logo_img(t["tool_a"], t["url_a"])}<span class="tool-name">{e(t["tool_a"])}</span></span>'
         f'<span class="vs-badge">vs</span>'
-        f'<span class="tool-name">{e(t["tool_b"])}</span></div></div>'
+        f'<span class="tool-chip">{logo_img(t["tool_b"], t["url_b"])}<span class="tool-name">{e(t["tool_b"])}</span></span>'
+        f'</div></div>'
         f'<div class="read-more"><span>Read comparison</span><span>&rarr;</span></div></a>'
         for t in done_items
     ]
@@ -527,6 +624,7 @@ def render_index(topics):
         "__FAVICON__": FAVICON_SVG,
         "__LOGO__": LOGO_INLINE,
         "__COUNT__": str(len(done_items)),
+        "__HERO_LOGOS__": "\n".join(hero_logos),
         "__FILTER_BTNS__": "\n".join(filter_btns),
         "__CARDS_HTML__": cards_html,
         "__YEAR__": year,
