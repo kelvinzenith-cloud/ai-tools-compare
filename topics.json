@@ -33,7 +33,7 @@
     "category": "AI Video Generator",
     "url_a": "https://www.synthesia.io",
     "url_b": "https://www.heygen.com",
-    "done": false
+    "done": true
   },
   {
     "slug": "perplexity-vs-chatgpt",
