@@ -42,7 +42,7 @@
     "category": "AI Research & Search",
     "url_a": "https://www.perplexity.ai",
     "url_b": "https://chatgpt.com",
-    "done": false
+    "done": true
   },
   {
     "slug": "n8n-vs-make",
