@@ -51,7 +51,7 @@
     "category": "Workflow Automation",
     "url_a": "https://n8n.io",
     "url_b": "https://www.make.com",
-    "done": false
+    "done": true
   },
   {
     "slug": "n8n-vs-zapier",
