@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kelvinzenith-cloud.github.io/ai-tools-compare/sitemap.xml

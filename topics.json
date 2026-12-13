@@ -1,32 +1,272 @@
 [
-  {"slug": "make-vs-zapier", "tool_a": "Make", "tool_b": "Zapier", "category": "Workflow Automation", "url_a": "https://www.make.com", "url_b": "https://zapier.com", "done": true},
-  {"slug": "cursor-vs-windsurf", "tool_a": "Cursor", "tool_b": "Windsurf", "category": "AI Code Editor", "url_a": "https://www.cursor.com", "url_b": "https://codeium.com/windsurf", "done": false},
-  {"slug": "notion-ai-vs-clickup", "tool_a": "Notion AI", "tool_b": "ClickUp Brain", "category": "AI Productivity", "url_a": "https://www.notion.so", "url_b": "https://clickup.com", "done": false},
-  {"slug": "synthesia-vs-heygen", "tool_a": "Synthesia", "tool_b": "HeyGen", "category": "AI Video Generator", "url_a": "https://www.synthesia.io", "url_b": "https://www.heygen.com", "done": false},
-  {"slug": "perplexity-vs-chatgpt", "tool_a": "Perplexity", "tool_b": "ChatGPT", "category": "AI Research & Search", "url_a": "https://www.perplexity.ai", "url_b": "https://chatgpt.com", "done": false},
-  {"slug": "n8n-vs-make", "tool_a": "n8n", "tool_b": "Make", "category": "Workflow Automation", "url_a": "https://n8n.io", "url_b": "https://www.make.com", "done": false},
-  {"slug": "n8n-vs-zapier", "tool_a": "n8n", "tool_b": "Zapier", "category": "Workflow Automation", "url_a": "https://n8n.io", "url_b": "https://zapier.com", "done": false},
-  {"slug": "elevenlabs-vs-murf", "tool_a": "ElevenLabs", "tool_b": "Murf AI", "category": "AI Voice Generator", "url_a": "https://elevenlabs.io", "url_b": "https://murf.ai", "done": false},
-  {"slug": "descript-vs-capcut", "tool_a": "Descript", "tool_b": "CapCut", "category": "AI Video Editing", "url_a": "https://www.descript.com", "url_b": "https://www.capcut.com", "done": false},
-  {"slug": "runway-vs-kling", "tool_a": "Runway", "tool_b": "Kling AI", "category": "AI Video Generation", "url_a": "https://runwayml.com", "url_b": "https://klingai.com", "done": false},
-  {"slug": "midjourney-vs-ideogram", "tool_a": "Midjourney", "tool_b": "Ideogram", "category": "AI Image Generator", "url_a": "https://www.midjourney.com", "url_b": "https://ideogram.ai", "done": false},
-  {"slug": "jasper-vs-copy-ai", "tool_a": "Jasper", "tool_b": "Copy.ai", "category": "AI Copywriting", "url_a": "https://www.jasper.ai", "url_b": "https://www.copy.ai", "done": false},
-  {"slug": "grammarly-vs-quillbot", "tool_a": "Grammarly", "tool_b": "QuillBot", "category": "AI Writing Assistant", "url_a": "https://www.grammarly.com", "url_b": "https://quillbot.com", "done": false},
-  {"slug": "otter-ai-vs-fireflies", "tool_a": "Otter.ai", "tool_b": "Fireflies.ai", "category": "AI Meeting Notes", "url_a": "https://otter.ai", "url_b": "https://fireflies.ai", "done": false},
-  {"slug": "beehiiv-vs-convertkit", "tool_a": "beehiiv", "tool_b": "Kit (ConvertKit)", "category": "Email Newsletter", "url_a": "https://www.beehiiv.com", "url_b": "https://kit.com", "done": false},
-  {"slug": "getresponse-vs-activecampaign", "tool_a": "GetResponse", "tool_b": "ActiveCampaign", "category": "Email Marketing", "url_a": "https://www.getresponse.com", "url_b": "https://www.activecampaign.com", "done": false},
-  {"slug": "hubspot-vs-pipedrive", "tool_a": "HubSpot", "tool_b": "Pipedrive", "category": "CRM Software", "url_a": "https://www.hubspot.com", "url_b": "https://www.pipedrive.com", "done": false},
-  {"slug": "monday-vs-asana", "tool_a": "monday.com", "tool_b": "Asana", "category": "Project Management", "url_a": "https://monday.com", "url_b": "https://asana.com", "done": false},
-  {"slug": "clickup-vs-asana", "tool_a": "ClickUp", "tool_b": "Asana", "category": "Project Management", "url_a": "https://clickup.com", "url_b": "https://asana.com", "done": false},
-  {"slug": "webflow-vs-framer", "tool_a": "Webflow", "tool_b": "Framer", "category": "No-Code Website Builder", "url_a": "https://webflow.com", "url_b": "https://www.framer.com", "done": false},
-  {"slug": "shopify-vs-woocommerce", "tool_a": "Shopify", "tool_b": "WooCommerce", "category": "Ecommerce Platform", "url_a": "https://www.shopify.com", "url_b": "https://woocommerce.com", "done": false},
-  {"slug": "supabase-vs-firebase", "tool_a": "Supabase", "tool_b": "Firebase", "category": "Backend as a Service", "url_a": "https://supabase.com", "url_b": "https://firebase.google.com", "done": false},
-  {"slug": "vercel-vs-netlify", "tool_a": "Vercel", "tool_b": "Netlify", "category": "Web Hosting", "url_a": "https://vercel.com", "url_b": "https://www.netlify.com", "done": false},
-  {"slug": "semrush-vs-ahrefs", "tool_a": "Semrush", "tool_b": "Ahrefs", "category": "SEO Tools", "url_a": "https://www.semrush.com", "url_b": "https://ahrefs.com", "done": false},
-  {"slug": "surfer-seo-vs-frase", "tool_a": "Surfer SEO", "tool_b": "Frase", "category": "AI SEO Writing", "url_a": "https://surferseo.com", "url_b": "https://www.frase.io", "done": false},
-  {"slug": "canva-vs-adobe-express", "tool_a": "Canva", "tool_b": "Adobe Express", "category": "Design Software", "url_a": "https://www.canva.com", "url_b": "https://www.adobe.com/express", "done": false},
-  {"slug": "loom-vs-tella", "tool_a": "Loom", "tool_b": "Tella", "category": "Screen Recording", "url_a": "https://www.loom.com", "url_b": "https://www.tella.tv", "done": false},
-  {"slug": "airtable-vs-notion", "tool_a": "Airtable", "tool_b": "Notion", "category": "Database & Workspace", "url_a": "https://www.airtable.com", "url_b": "https://www.notion.so", "done": false},
-  {"slug": "1password-vs-bitwarden", "tool_a": "1Password", "tool_b": "Bitwarden", "category": "Password Manager", "url_a": "https://1password.com", "url_b": "https://bitwarden.com", "done": false},
-  {"slug": "nordvpn-vs-surfshark", "tool_a": "NordVPN", "tool_b": "Surfshark", "category": "VPN & Privacy", "url_a": "https://nordvpn.com", "url_b": "https://surfshark.com", "done": false}
+  {
+    "slug": "make-vs-zapier",
+    "tool_a": "Make",
+    "tool_b": "Zapier",
+    "category": "Workflow Automation",
+    "url_a": "https://www.make.com",
+    "url_b": "https://zapier.com",
+    "done": true
+  },
+  {
+    "slug": "cursor-vs-windsurf",
+    "tool_a": "Cursor",
+    "tool_b": "Windsurf",
+    "category": "AI Code Editor",
+    "url_a": "https://www.cursor.com",
+    "url_b": "https://codeium.com/windsurf",
+    "done": true
+  },
+  {
+    "slug": "notion-ai-vs-clickup",
+    "tool_a": "Notion AI",
+    "tool_b": "ClickUp Brain",
+    "category": "AI Productivity",
+    "url_a": "https://www.notion.so",
+    "url_b": "https://clickup.com",
+    "done": false
+  },
+  {
+    "slug": "synthesia-vs-heygen",
+    "tool_a": "Synthesia",
+    "tool_b": "HeyGen",
+    "category": "AI Video Generator",
+    "url_a": "https://www.synthesia.io",
+    "url_b": "https://www.heygen.com",
+    "done": false
+  },
+  {
+    "slug": "perplexity-vs-chatgpt",
+    "tool_a": "Perplexity",
+    "tool_b": "ChatGPT",
+    "category": "AI Research & Search",
+    "url_a": "https://www.perplexity.ai",
+    "url_b": "https://chatgpt.com",
+    "done": false
+  },
+  {
+    "slug": "n8n-vs-make",
+    "tool_a": "n8n",
+    "tool_b": "Make",
+    "category": "Workflow Automation",
+    "url_a": "https://n8n.io",
+    "url_b": "https://www.make.com",
+    "done": false
+  },
+  {
+    "slug": "n8n-vs-zapier",
+    "tool_a": "n8n",
+    "tool_b": "Zapier",
+    "category": "Workflow Automation",
+    "url_a": "https://n8n.io",
+    "url_b": "https://zapier.com",
+    "done": false
+  },
+  {
+    "slug": "elevenlabs-vs-murf",
+    "tool_a": "ElevenLabs",
+    "tool_b": "Murf AI",
+    "category": "AI Voice Generator",
+    "url_a": "https://elevenlabs.io",
+    "url_b": "https://murf.ai",
+    "done": false
+  },
+  {
+    "slug": "descript-vs-capcut",
+    "tool_a": "Descript",
+    "tool_b": "CapCut",
+    "category": "AI Video Editing",
+    "url_a": "https://www.descript.com",
+    "url_b": "https://www.capcut.com",
+    "done": false
+  },
+  {
+    "slug": "runway-vs-kling",
+    "tool_a": "Runway",
+    "tool_b": "Kling AI",
+    "category": "AI Video Generation",
+    "url_a": "https://runwayml.com",
+    "url_b": "https://klingai.com",
+    "done": false
+  },
+  {
+    "slug": "midjourney-vs-ideogram",
+    "tool_a": "Midjourney",
+    "tool_b": "Ideogram",
+    "category": "AI Image Generator",
+    "url_a": "https://www.midjourney.com",
+    "url_b": "https://ideogram.ai",
+    "done": false
+  },
+  {
+    "slug": "jasper-vs-copy-ai",
+    "tool_a": "Jasper",
+    "tool_b": "Copy.ai",
+    "category": "AI Copywriting",
+    "url_a": "https://www.jasper.ai",
+    "url_b": "https://www.copy.ai",
+    "done": false
+  },
+  {
+    "slug": "grammarly-vs-quillbot",
+    "tool_a": "Grammarly",
+    "tool_b": "QuillBot",
+    "category": "AI Writing Assistant",
+    "url_a": "https://www.grammarly.com",
+    "url_b": "https://quillbot.com",
+    "done": false
+  },
+  {
+    "slug": "otter-ai-vs-fireflies",
+    "tool_a": "Otter.ai",
+    "tool_b": "Fireflies.ai",
+    "category": "AI Meeting Notes",
+    "url_a": "https://otter.ai",
+    "url_b": "https://fireflies.ai",
+    "done": false
+  },
+  {
+    "slug": "beehiiv-vs-convertkit",
+    "tool_a": "beehiiv",
+    "tool_b": "Kit (ConvertKit)",
+    "category": "Email Newsletter",
+    "url_a": "https://www.beehiiv.com",
+    "url_b": "https://kit.com",
+    "done": false
+  },
+  {
+    "slug": "getresponse-vs-activecampaign",
+    "tool_a": "GetResponse",
+    "tool_b": "ActiveCampaign",
+    "category": "Email Marketing",
+    "url_a": "https://www.getresponse.com",
+    "url_b": "https://www.activecampaign.com",
+    "done": false
+  },
+  {
+    "slug": "hubspot-vs-pipedrive",
+    "tool_a": "HubSpot",
+    "tool_b": "Pipedrive",
+    "category": "CRM Software",
+    "url_a": "https://www.hubspot.com",
+    "url_b": "https://www.pipedrive.com",
+    "done": false
+  },
+  {
+    "slug": "monday-vs-asana",
+    "tool_a": "monday.com",
+    "tool_b": "Asana",
+    "category": "Project Management",
+    "url_a": "https://monday.com",
+    "url_b": "https://asana.com",
+    "done": false
+  },
+  {
+    "slug": "clickup-vs-asana",
+    "tool_a": "ClickUp",
+    "tool_b": "Asana",
+    "category": "Project Management",
+    "url_a": "https://clickup.com",
+    "url_b": "https://asana.com",
+    "done": false
+  },
+  {
+    "slug": "webflow-vs-framer",
+    "tool_a": "Webflow",
+    "tool_b": "Framer",
+    "category": "No-Code Website Builder",
+    "url_a": "https://webflow.com",
+    "url_b": "https://www.framer.com",
+    "done": false
+  },
+  {
+    "slug": "shopify-vs-woocommerce",
+    "tool_a": "Shopify",
+    "tool_b": "WooCommerce",
+    "category": "Ecommerce Platform",
+    "url_a": "https://www.shopify.com",
+    "url_b": "https://woocommerce.com",
+    "done": false
+  },
+  {
+    "slug": "supabase-vs-firebase",
+    "tool_a": "Supabase",
+    "tool_b": "Firebase",
+    "category": "Backend as a Service",
+    "url_a": "https://supabase.com",
+    "url_b": "https://firebase.google.com",
+    "done": false
+  },
+  {
+    "slug": "vercel-vs-netlify",
+    "tool_a": "Vercel",
+    "tool_b": "Netlify",
+    "category": "Web Hosting",
+    "url_a": "https://vercel.com",
+    "url_b": "https://www.netlify.com",
+    "done": false
+  },
+  {
+    "slug": "semrush-vs-ahrefs",
+    "tool_a": "Semrush",
+    "tool_b": "Ahrefs",
+    "category": "SEO Tools",
+    "url_a": "https://www.semrush.com",
+    "url_b": "https://ahrefs.com",
+    "done": false
+  },
+  {
+    "slug": "surfer-seo-vs-frase",
+    "tool_a": "Surfer SEO",
+    "tool_b": "Frase",
+    "category": "AI SEO Writing",
+    "url_a": "https://surferseo.com",
+    "url_b": "https://www.frase.io",
+    "done": false
+  },
+  {
+    "slug": "canva-vs-adobe-express",
+    "tool_a": "Canva",
+    "tool_b": "Adobe Express",
+    "category": "Design Software",
+    "url_a": "https://www.canva.com",
+    "url_b": "https://www.adobe.com/express",
+    "done": false
+  },
+  {
+    "slug": "loom-vs-tella",
+    "tool_a": "Loom",
+    "tool_b": "Tella",
+    "category": "Screen Recording",
+    "url_a": "https://www.loom.com",
+    "url_b": "https://www.tella.tv",
+    "done": false
+  },
+  {
+    "slug": "airtable-vs-notion",
+    "tool_a": "Airtable",
+    "tool_b": "Notion",
+    "category": "Database & Workspace",
+    "url_a": "https://www.airtable.com",
+    "url_b": "https://www.notion.so",
+    "done": false
+  },
+  {
+    "slug": "1password-vs-bitwarden",
+    "tool_a": "1Password",
+    "tool_b": "Bitwarden",
+    "category": "Password Manager",
+    "url_a": "https://1password.com",
+    "url_b": "https://bitwarden.com",
+    "done": false
+  },
+  {
+    "slug": "nordvpn-vs-surfshark",
+    "tool_a": "NordVPN",
+    "tool_b": "Surfshark",
+    "category": "VPN & Privacy",
+    "url_a": "https://nordvpn.com",
+    "url_b": "https://surfshark.com",
+    "done": false
+  }
 ]
