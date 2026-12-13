@@ -168,7 +168,7 @@
     "category": "Project Management",
     "url_a": "https://clickup.com",
     "url_b": "https://asana.com",
-    "done": false
+    "done": true
   },
   {
     "slug": "webflow-vs-framer",
