@@ -96,7 +96,7 @@
     "category": "AI Image Generator",
     "url_a": "https://www.midjourney.com",
     "url_b": "https://ideogram.ai",
-    "done": false
+    "done": true
   },
   {
     "slug": "jasper-vs-copy-ai",
