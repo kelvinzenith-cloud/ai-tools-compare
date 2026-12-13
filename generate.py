@@ -9,6 +9,16 @@ TOPICS_FILE = "topics.json"
 POSTS_DIR = "posts"
 
 
+def get_base_url():
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    if "/" in repo:
+        owner, name = repo.split("/", 1)
+        if name.lower() == f"{owner.lower()}.github.io":
+            return f"https://{owner}.github.io/"
+        return f"https://{owner}.github.io/{name}/"
+    return ""
+
+
 def load_topics():
     with open(TOPICS_FILE, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -131,6 +141,26 @@ def render_index(topics):
 </html>"""
 
 
+def write_seo_files(topics):
+    base = get_base_url()
+    if not base:
+        return
+    done_items = [t for t in topics if t.get("done")]
+    urls = [f"<url><loc>{base}</loc></url>"] + [
+        f"<url><loc>{base}posts/{t['slug']}.html</loc></url>" for t in done_items
+    ]
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(urls)
+        + "\n</urlset>\n"
+    )
+    with open("sitemap.xml", "w", encoding="utf-8") as f:
+        f.write(sitemap)
+    with open("robots.txt", "w", encoding="utf-8") as f:
+        f.write(f"User-agent: *\nAllow: /\nSitemap: {base}sitemap.xml\n")
+
+
 def main():
     os.makedirs(POSTS_DIR, exist_ok=True)
     topics = load_topics()
@@ -149,6 +179,7 @@ def main():
 
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(render_index(topics))
+    write_seo_files(topics)
     print(f"Published: {post_path}")
 
 
