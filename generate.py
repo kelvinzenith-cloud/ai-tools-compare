@@ -62,6 +62,7 @@ POST_TEMPLATE = """<!DOCTYPE html>
     .related li { margin: 8px 0; }
     .related a { color: var(--primary); text-decoration: none; font-weight: 500; }
     footer { max-width: 880px; margin: 28px auto 48px; padding: 0 20px; color: var(--muted); font-size: 0.85rem; text-align: center; }
+    footer a { color: var(--muted); }
     @media (max-width: 600px) { .article-card { padding: 20px; } h1 { font-size: 1.5rem; } }
   </style>
 </head>
@@ -108,7 +109,7 @@ POST_TEMPLATE = """<!DOCTYPE html>
   </main>
   <footer>
     <p><strong>Affiliate Disclosure:</strong> Some links on this page are affiliate links. If you sign up or purchase through them, we may earn a commission at no extra cost to you.</p>
-    <p>&copy; __YEAR__ AI &amp; SaaS Tool Comparisons</p>
+    <p>&copy; __YEAR__ AI &amp; SaaS Tool Comparisons &middot; <a href="../about.html">About &amp; Methodology</a></p>
   </footer>
 </body>
 </html>"""
@@ -141,6 +142,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     .title { font-size: 1.15rem; font-weight: 700; margin: 0 0 12px; }
     .read-more { font-size: 0.9rem; font-weight: 600; color: var(--primary); }
     footer { max-width: 960px; margin: 40px auto; padding: 0 20px; color: var(--muted); font-size: 0.85rem; text-align: center; }
+    footer a { color: var(--muted); }
   </style>
 </head>
 <body>
@@ -157,7 +159,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
   </main>
   <footer>
     <p><strong>Affiliate Disclosure:</strong> Some outbound links on this website are affiliate links, meaning we may earn a commission if you sign up or purchase at no extra cost to you.</p>
-    <p>&copy; __YEAR__ AI &amp; SaaS Tool Comparisons</p>
+    <p>&copy; __YEAR__ AI &amp; SaaS Tool Comparisons &middot; <a href="about.html">About &amp; Methodology</a></p>
   </footer>
   <script>
     const searchInput = document.getElementById('searchInput');
@@ -187,6 +189,37 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
 </body>
 </html>"""
 
+ABOUT_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About &amp; Methodology — AI &amp; SaaS Tool Comparisons</title>
+  <link rel="icon" type="image/svg+xml" href="__FAVICON__" />
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; line-height: 1.7; }
+    main { max-width: 760px; margin: 48px auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 32px; }
+    a { color: #2563eb; }
+    h1 { margin-top: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="index.html">&larr; Back to All Comparisons</a></p>
+    <h1>About AI &amp; SaaS Tool Comparisons</h1>
+    <p>We publish clear, side-by-side comparisons of modern AI, automation, productivity, and SaaS platforms to help startups, creators, and small businesses choose the right software quickly.</p>
+    <h2>How We Compare Tools</h2>
+    <ul>
+      <li><strong>Core Capabilities:</strong> Evaluating everyday usability, integrations, and key differentiators.</li>
+      <li><strong>Pricing &amp; Free Tiers:</strong> Highlighting entry-level options and typical upgrade paths.</li>
+      <li><strong>Best-Fit Scenarios:</strong> Summarizing which type of team or workflow benefits most from each tool.</li>
+    </ul>
+    <h2>Affiliate &amp; Privacy Disclosure</h2>
+    <p>Some outbound links on this site are affiliate links. If you sign up or subscribe through them, we may earn a commission at no additional cost to you. This site does not collect personal user accounts or store cookies directly.</p>
+  </main>
+</body>
+</html>"""
+
 
 def get_base_url():
     repo = os.environ.get("GITHUB_REPOSITORY", "")
@@ -206,6 +239,34 @@ def load_topics():
 def save_topics(topics):
     with open(TOPICS_FILE, "w", encoding="utf-8") as f:
         json.dump(topics, f, indent=2, ensure_ascii=False)
+
+
+def refill_topics(topics):
+    client = genai.Client()
+    existing_slugs = {t["slug"] for t in topics}
+    prompt = f"""
+Suggest 10 high-demand AI or SaaS software comparison pairs (Tool A vs Tool B) that are NOT in this existing slug list: {sorted(existing_slugs)}.
+Return ONLY a JSON list of 10 objects, each with keys:
+- "slug": lowercase-hyphenated (e.g. "framer-vs-wix")
+- "tool_a": string
+- "tool_b": string
+- "category": short category string
+- "url_a": official https URL for tool_a
+- "url_b": official https URL for tool_b
+"""
+    response = client.models.generate_content(
+        model="gemini-4-hydrogen",
+        contents=prompt,
+        config=types.GenerateContentConfig(response_mime_type="application/json"),
+    )
+    new_items = json.loads(response.text)
+    for item in new_items:
+        if item.get("slug") and item["slug"] not in existing_slugs:
+            item["done"] = False
+            topics.append(item)
+            existing_slugs.add(item["slug"])
+    save_topics(topics)
+    return topics
 
 
 def generate_comparison(item):
@@ -281,7 +342,7 @@ def render_post(item, data, all_topics):
 
     meta_desc = e(data["verdict"][:155])
     out = POST_TEMPLATE
-    replacements = {
+    for k, v in {
         "__TITLE__": e(data["title"]),
         "__META_DESC__": meta_desc,
         "__CANONICAL_TAG__": canonical_tag,
@@ -300,8 +361,7 @@ def render_post(item, data, all_topics):
         "__FAQS_HTML__": faqs_html,
         "__RELATED_HTML__": related_html,
         "__YEAR__": year,
-    }
-    for k, v in replacements.items():
+    }.items():
         out = out.replace(k, v)
     return out
 
@@ -342,7 +402,7 @@ def write_seo_files(topics):
     if not base:
         return
     done_items = [t for t in topics if t.get("done")]
-    urls = [f"<url><loc>{base}</loc></url>"] + [
+    urls = [f"<url><loc>{base}</loc></url>", f"<url><loc>{base}about.html</loc></url>"] + [
         f"<url><loc>{base}posts/{t['slug']}.html</loc></url>" for t in done_items
     ]
     sitemap = (
@@ -362,8 +422,11 @@ def main():
     topics = load_topics()
     target = next((t for t in topics if not t.get("done")), None)
     if not target:
-        print("All topics completed.")
-        return
+        topics = refill_topics(topics)
+        target = next((t for t in topics if not t.get("done")), None)
+        if not target:
+            print("No new topics generated.")
+            return
 
     data = generate_comparison(target)
     target["done"] = True
@@ -374,6 +437,8 @@ def main():
     save_topics(topics)
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(render_index(topics))
+    with open("about.html", "w", encoding="utf-8") as f:
+        f.write(ABOUT_TEMPLATE.replace("__FAVICON__", FAVICON_SVG))
     write_seo_files(topics)
     print(f"Published: {post_path}")
 
