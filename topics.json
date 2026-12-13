@@ -87,7 +87,7 @@
     "category": "AI Video Generation",
     "url_a": "https://runwayml.com",
     "url_b": "https://klingai.com",
-    "done": false
+    "done": true
   },
   {
     "slug": "midjourney-vs-ideogram",
