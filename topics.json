@@ -60,7 +60,7 @@
     "category": "Workflow Automation",
     "url_a": "https://n8n.io",
     "url_b": "https://zapier.com",
-    "done": false
+    "done": true
   },
   {
     "slug": "elevenlabs-vs-murf",
