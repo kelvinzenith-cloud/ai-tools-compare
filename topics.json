@@ -186,7 +186,7 @@
     "category": "Ecommerce Platform",
     "url_a": "https://www.shopify.com",
     "url_b": "https://woocommerce.com",
-    "done": false
+    "done": true
   },
   {
     "slug": "supabase-vs-firebase",
