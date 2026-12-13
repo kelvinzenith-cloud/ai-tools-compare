@@ -195,7 +195,7 @@
     "category": "Backend as a Service",
     "url_a": "https://supabase.com",
     "url_b": "https://firebase.google.com",
-    "done": false
+    "done": true
   },
   {
     "slug": "vercel-vs-netlify",
