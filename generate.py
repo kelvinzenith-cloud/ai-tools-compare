@@ -8,6 +8,9 @@ from google.genai import types
 
 TOPICS_FILE = "topics.json"
 POSTS_DIR = "posts"
+DEFAULT_GA_ID = ""  # Optional: paste your "G-XXXXXXXXXX" here or set GA_MEASUREMENT_ID in GitHub Variables
+
+HIGH_VALUE_TOOLS = {"notion", "notion ai", "webflow", "getresponse", "surfer", "surfer seo", "activecampaign", "monday.com", "clickup", "clickup brain", "descript"}
 
 TOOL_DOMAINS = {
     "make": "make.com",
@@ -56,6 +59,7 @@ TOOL_DOMAINS = {
     "semrush": "semrush.com",
     "ahrefs": "ahrefs.com",
     "surfer seo": "surferseo.com",
+    "surfer": "surferseo.com",
     "frase": "frase.io",
     "canva": "canva.com",
     "adobe express": "adobe.com",
@@ -101,6 +105,7 @@ POST_TEMPLATE = """<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script type="application/ld+json">__FAQ_SCHEMA__</script>
+  __GA_SNIPPET__
   <style>
     :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --indigo: #4f46e5; }
     * { box-sizing: border-box; }
@@ -115,8 +120,16 @@ POST_TEMPLATE = """<!DOCTYPE html>
     .badge { display: inline-block; background: #eef2ff; color: var(--indigo); font-size: 0.78rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; letter-spacing: 0.02em; text-transform: uppercase; }
     h1 { margin: 14px 0 8px; font-size: 2.1rem; line-height: 1.22; letter-spacing: -0.025em; font-weight: 800; }
     .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
-    .verdict { background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%); padding: 18px 22px; border-left: 4px solid var(--primary); border-radius: 10px; margin-bottom: 32px; font-size: 1rem; }
+    .verdict { background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%); padding: 18px 22px; border-left: 4px solid var(--primary); border-radius: 10px; margin-bottom: 28px; font-size: 1rem; }
     h2 { font-size: 1.35rem; letter-spacing: -0.015em; margin: 32px 0 14px; }
+    .scorecard { background: #f8fafc; border: 1px solid var(--border); border-radius: 14px; padding: 20px 24px; margin-bottom: 28px; }
+    .score-row { margin-bottom: 14px; }
+    .score-row:last-child { margin-bottom: 0; }
+    .score-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    .bars { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .bar-track { background: #e2e8f0; height: 8px; border-radius: 999px; overflow: hidden; }
+    .bar-a { background: var(--primary); height: 100%; border-radius: 999px; }
+    .bar-b { background: var(--indigo); height: 100%; border-radius: 999px; }
     .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 32px; }
     table { width: 100%; border-collapse: collapse; min-width: 520px; }
     th, td { padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
@@ -178,6 +191,8 @@ POST_TEMPLATE = """<!DOCTYPE html>
       <h1>__TITLE__</h1>
       <p class="meta">Updated __TODAY__ &middot; Independent Software Review</p>
       <div class="verdict"><strong>Quick Verdict:</strong> __VERDICT__</div>
+      <h2>Quick Scorecard</h2>
+      <div class="scorecard">__SCORES_HTML__</div>
       <h2>Side-by-Side Comparison</h2>
       <div class="table-wrap">
         <table>
@@ -191,14 +206,14 @@ POST_TEMPLATE = """<!DOCTYPE html>
             <div class="card-head">__LOGO_A__<h3>Why Choose __TOOL_A__</h3></div>
             <ul>__PROS_A__</ul>
           </div>
-          <a class="btn" href="__URL_A__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_A__ &rarr;</a>
+          <a class="btn aff-btn" data-tool="__TOOL_A__" href="__URL_A__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_A__ &rarr;</a>
         </div>
         <div class="card b">
           <div>
             <div class="card-head">__LOGO_B__<h3>Why Choose __TOOL_B__</h3></div>
             <ul>__PROS_B__</ul>
           </div>
-          <a class="btn" href="__URL_B__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_B__ &rarr;</a>
+          <a class="btn aff-btn" data-tool="__TOOL_B__" href="__URL_B__" target="_blank" rel="nofollow sponsored noopener">Try __TOOL_B__ &rarr;</a>
         </div>
       </div>
 
@@ -226,7 +241,7 @@ POST_TEMPLATE = """<!DOCTYPE html>
             <div class="sub" id="subB">Estimated starter plan</div>
           </div>
         </div>
-        <p class="calc-note" id="calcSummary">Estimates are based on typical entry paid tiers; always verify current pricing on each vendor's official site.</p>
+        <p class="calc-note">Estimates are based on typical entry paid tiers; always verify current pricing on each vendor's official site.</p>
       </div>
 
       <h2>Frequently Asked Questions</h2>
@@ -270,7 +285,86 @@ POST_TEMPLATE = """<!DOCTYPE html>
         update();
       }));
       update();
+
+      document.querySelectorAll('.aff-btn').forEach(el => {
+        el.addEventListener('click', () => {
+          if (typeof gtag === 'function') {
+            gtag('event', 'affiliate_click', { tool_name: el.dataset.tool });
+          }
+        });
+      });
     })();
+  </script>
+</body>
+</html>"""
+
+ALT_TEMPLATE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__TITLE__</title>
+  <meta name="description" content="__META_DESC__" />
+  __CANONICAL_TAG__
+  <link rel="icon" type="image/svg+xml" href="__FAVICON__" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script type="application/ld+json">__FAQ_SCHEMA__</script>
+  __GA_SNIPPET__
+  <style>
+    :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --indigo: #4f46e5; }
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); margin: 0; line-height: 1.65; }
+    header { position: sticky; top: 0; z-index: 20; background: rgba(255,255,255,0.85); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 20px; }
+    .nav { max-width: 900px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; color: var(--text); text-decoration: none; }
+    .back-btn { color: var(--primary); text-decoration: none; font-size: 0.88rem; font-weight: 600; padding: 6px 12px; border-radius: 8px; background: #eff6ff; }
+    main { max-width: 900px; margin: 32px auto; padding: 0 20px; }
+    .article-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 36px; box-shadow: 0 4px 20px rgba(15,23,42,0.04); }
+    .badge { display: inline-block; background: #eef2ff; color: var(--indigo); font-size: 0.78rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; text-transform: uppercase; }
+    h1 { margin: 14px 0 8px; font-size: 2.05rem; font-weight: 800; letter-spacing: -0.025em; }
+    .meta { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+    .verdict { background: linear-gradient(135deg, #eff6ff 0%, #eef2ff 100%); padding: 18px 22px; border-left: 4px solid var(--primary); border-radius: 10px; margin-bottom: 28px; }
+    .alt-card { border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 20px; background: #fff; }
+    .alt-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 12px; }
+    .alt-title { display: flex; align-items: center; gap: 10px; font-size: 1.25rem; font-weight: 700; }
+    .alt-title img { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--border); padding: 2px; object-fit: contain; }
+    .btn { display: inline-block; background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); color: #fff; padding: 10px 18px; border-radius: 9px; text-decoration: none; font-weight: 600; font-size: 0.92rem; }
+    details.faq { border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 12px; background: #fcfcfd; }
+    details.faq summary { font-weight: 600; cursor: pointer; }
+    footer { max-width: 900px; margin: 32px auto 48px; padding: 0 20px; color: var(--muted); font-size: 0.85rem; text-align: center; }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <a class="brand" href="../index.html">__LOGO__ <span>AI &amp; SaaS Comparisons</span></a>
+      <a class="back-btn" href="../index.html">&larr; All Comparisons</a>
+    </div>
+  </header>
+  <main>
+    <article class="article-card">
+      <span class="badge">__CATEGORY__</span>
+      <h1>__TITLE__</h1>
+      <p class="meta">Updated __TODAY__ &middot; Alternatives Roundup</p>
+      <div class="verdict"><strong>Overview:</strong> __VERDICT__</div>
+      __ALTS_HTML__
+      <h2>Frequently Asked Questions</h2>
+      __FAQS_HTML__
+    </article>
+  </main>
+  <footer>
+    <p><strong>Affiliate Disclosure:</strong> Some links on this page are affiliate links. If you sign up or purchase through them, we may earn a commission at no extra cost to you.</p>
+    <p>&copy; __YEAR__ AI &amp; SaaS Tool Comparisons &middot; <a href="../about.html">About &amp; Methodology</a></p>
+  </footer>
+  <script>
+    document.querySelectorAll('.aff-btn').forEach(el => {
+      el.addEventListener('click', () => {
+        if (typeof gtag === 'function') gtag('event', 'affiliate_click', { tool_name: el.dataset.tool });
+      });
+    });
   </script>
 </body>
 </html>"""
@@ -286,6 +380,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  __GA_SNIPPET__
   <style>
     :root { --bg: #f8fafc; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; --primary: #2563eb; --indigo: #4f46e5; }
     * { box-sizing: border-box; }
@@ -304,12 +399,15 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     .logo-strip { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; max-width: 680px; margin: 0 auto; }
     .logo-strip img { width: 34px; height: 34px; border-radius: 9px; background: #fff; padding: 4px; box-shadow: 0 4px 10px rgba(0,0,0,0.25); object-fit: contain; }
     main { max-width: 1020px; margin: 36px auto; padding: 0 20px; }
-    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+    .section-title { font-size: 1.15rem; font-weight: 700; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+    .featured-wrap { margin-bottom: 36px; }
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
     .filter-btn { background: var(--card); border: 1px solid var(--border); padding: 7px 15px; border-radius: 999px; cursor: pointer; font-size: 0.84rem; font-weight: 500; color: #334155; transition: all 0.15s; }
     .filter-btn:hover { border-color: #93c5fd; color: var(--primary); }
     .filter-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 2px 8px rgba(37,99,235,0.25); }
     .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; text-decoration: none; color: inherit; display: flex; flex-direction: column; justify-content: space-between; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; box-shadow: 0 2px 8px rgba(15,23,42,0.03); }
+    .card.featured { border-color: #bfdbfe; background: linear-gradient(180deg, #ffffff 0%, #f8faff 100%); }
     .card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(15,23,42,0.08); border-color: #93c5fd; }
     .cat { display: inline-block; font-size: 0.74rem; font-weight: 700; color: var(--indigo); background: #eef2ff; padding: 3px 10px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 14px; align-self: flex-start; }
     .vs-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
@@ -341,6 +439,8 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
     <div class="logo-strip">__HERO_LOGOS__</div>
   </section>
   <main>
+    __FEATURED_HTML__
+    <h2 class="section-title">All Comparisons &amp; Guides</h2>
     <div class="filters" id="filters">__FILTER_BTNS__</div>
     <div class="cards" id="cardsGrid">__CARDS_HTML__</div>
   </main>
@@ -350,7 +450,7 @@ INDEX_TEMPLATE = """<!DOCTYPE html>
   </footer>
   <script>
     const searchInput = document.getElementById('searchInput');
-    const cards = Array.from(document.querySelectorAll('.card'));
+    const cards = Array.from(document.querySelectorAll('#cardsGrid .card'));
     const filterBtns = Array.from(document.querySelectorAll('.filter-btn'));
     let activeCat = 'all';
 
@@ -384,6 +484,7 @@ ABOUT_TEMPLATE = """<!DOCTYPE html>
   <title>About &amp; Methodology — AI &amp; SaaS Tool Comparisons</title>
   <link rel="icon" type="image/svg+xml" href="__FAVICON__" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  __GA_SNIPPET__
   <style>
     body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; margin: 0; line-height: 1.7; }
     main { max-width: 760px; margin: 48px auto; background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 36px; box-shadow: 0 4px 20px rgba(15,23,42,0.04); }
@@ -403,10 +504,22 @@ ABOUT_TEMPLATE = """<!DOCTYPE html>
       <li><strong>Best-Fit Scenarios:</strong> Summarizing which type of team or workflow benefits most from each tool.</li>
     </ul>
     <h2>Affiliate &amp; Privacy Disclosure</h2>
-    <p>Some outbound links on this site are affiliate links. If you sign up or subscribe through them, we may earn a commission at no additional cost to you. This site does not collect personal user accounts or store cookies directly.</p>
+    <p>Some outbound links on this site are affiliate links. If you sign up or subscribe through them, we may earn a commission at no additional cost to you.</p>
   </main>
 </body>
 </html>"""
+
+
+def get_ga_snippet():
+    ga_id = (os.environ.get("GA_MEASUREMENT_ID") or DEFAULT_GA_ID).strip()
+    if not ga_id:
+        return ""
+    e = html.escape(ga_id)
+    return (
+        f'<script async src="https://www.googletagmanager.com/gtag/js?id={e}"></script>'
+        f"<script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}"
+        f"gtag('js',new Date());gtag('config','{e}');</script>"
+    )
 
 
 def get_base_url():
@@ -450,14 +563,10 @@ def refill_topics(topics):
     client = genai.Client()
     existing_slugs = {t["slug"] for t in topics}
     prompt = f"""
-Suggest 10 high-demand AI or SaaS software comparison pairs (Tool A vs Tool B) that are NOT in this existing slug list: {sorted(existing_slugs)}.
-Return ONLY a JSON list of 10 objects, each with keys:
-- "slug": lowercase-hyphenated (e.g. "framer-vs-wix")
-- "tool_a": string
-- "tool_b": string
-- "category": short category string
-- "url_a": official https URL for tool_a
-- "url_b": official https URL for tool_b
+Suggest 8 new high-demand AI/SaaS "vs" comparison pairs AND 2 "Best Alternatives to X" topics NOT in: {sorted(existing_slugs)}.
+Return ONLY a JSON list of 10 objects:
+- For "vs" items: {{"type": "vs", "slug": "a-vs-b", "tool_a": "...", "tool_b": "...", "category": "...", "url_a": "https://...", "url_b": "https://..."}}
+- For "alternatives" items: {{"type": "alternatives", "slug": "best-x-alternatives", "target": "X", "category": "...", "alts": [{{"name": "Alt1", "url": "https://..."}}, {{"name": "Alt2", "url": "https://..."}}, {{"name": "Alt3", "url": "https://..."}}]}}
 """
     response = client.models.generate_content(
         model="gemini-4-hydrogen",
@@ -477,17 +586,36 @@ Return ONLY a JSON list of 10 objects, each with keys:
 def generate_comparison(item):
     client = genai.Client()
     prompt = f"""
-Compare {item['tool_a']} vs {item['tool_b']} in the category "{item['category']}" (as of late 2026).
-Return ONLY valid JSON with these exact keys:
-- "title": SEO page title (e.g., "{item['tool_a']} vs {item['tool_b']} (2026): Which Is Better?")
-- "verdict": 2-sentence clear summary of who should pick which tool.
-- "est_price_a": typical starting paid monthly USD price per user as a number (e.g., 12, or 0 if free/custom).
-- "est_price_b": typical starting paid monthly USD price per user as a number (e.g., 15, or 0 if free/custom).
-- "rows": list of 5 objects, each with "feature", "a", "b" (e.g., Pricing, Best For, Ease of Use, Free Plan, Integrations).
-- "pros_a": list of 3 short bullet strings.
-- "pros_b": list of 3 short bullet strings.
-- "faq": list of 3 objects with "q" and "a".
-Keep facts concise, objective, and accurate. Avoid unverified exact prices if unsure; state "Check official site" or typical tier structure.
+Compare {item['tool_a']} vs {item['tool_b']} in "{item['category']}" (late 2026).
+Return ONLY valid JSON with:
+- "title": SEO title
+- "verdict": 2-sentence summary
+- "est_price_a": starting paid monthly USD price per user as number (or 0)
+- "est_price_b": starting paid monthly USD price per user as number (or 0)
+- "scores": list of 4 objects [{{"metric": "Ease of Use", "a": 8, "b": 9}}, ...] with integers 1-10 for Ease of Use, Value for Money, AI Features, Integrations
+- "rows": list of 5 objects with "feature", "a", "b"
+- "pros_a": 3 short bullet strings
+- "pros_b": 3 short bullet strings
+- "faq": 3 objects with "q" and "a"
+"""
+    response = client.models.generate_content(
+        model="gemini-4-hydrogen",
+        contents=prompt,
+        config=types.GenerateContentConfig(response_mime_type="application/json"),
+    )
+    return json.loads(response.text)
+
+
+def generate_alternatives(item):
+    client = genai.Client()
+    alt_names = [a["name"] for a in item["alts"]]
+    prompt = f"""
+Write a roundup of the best alternatives to {item['target']} in "{item['category']}" covering these tools: {alt_names}.
+Return ONLY valid JSON with:
+- "title": "Best {item['target']} Alternatives (2026)"
+- "verdict": 2-sentence overview
+- "items": list matching each tool in {alt_names} with {{"name": "...", "best_for": "short phrase", "summary": "2 sentences", "pricing": "short tier info"}}
+- "faq": 3 objects with "q" and "a"
 """
     response = client.models.generate_content(
         model="gemini-4-hydrogen",
@@ -499,10 +627,16 @@ Keep facts concise, objective, and accurate. Avoid unverified exact prices if un
 
 def safe_price(val):
     try:
-        n = float(val)
-        return max(0, round(n, 2))
+        return max(0, round(float(val), 2))
     except (TypeError, ValueError):
         return 0
+
+
+def safe_score(val):
+    try:
+        return max(1, min(10, int(val)))
+    except (TypeError, ValueError):
+        return 8
 
 
 def render_post(item, data, all_topics):
@@ -511,10 +645,23 @@ def render_post(item, data, all_topics):
     today = now.strftime("%Y-%m-%d")
     year = str(now.year)
     base = get_base_url()
-    canonical_tag = (
-        f'<link rel="canonical" href="{e(base)}posts/{e(item["slug"])}.html" />'
-        if base
-        else ""
+    canonical_tag = f'<link rel="canonical" href="{e(base)}posts/{e(item["slug"])}.html" />' if base else ""
+
+    scores = data.get("scores") or [
+        {"metric": "Ease of Use", "a": 8, "b": 8},
+        {"metric": "Value for Money", "a": 8, "b": 8},
+        {"metric": "AI Features", "a": 8, "b": 8},
+        {"metric": "Integrations", "a": 8, "b": 8},
+    ]
+    scores_html = "\n".join(
+        f"<div class='score-row'>"
+        f"<div class='score-label'><span>{e(s.get('metric', 'Score'))}</span>"
+        f"<span>{e(item['tool_a'])}: {safe_score(s.get('a'))}/10 &middot; {e(item['tool_b'])}: {safe_score(s.get('b'))}/10</span></div>"
+        f"<div class='bars'>"
+        f"<div class='bar-track'><div class='bar-a' style='width:{safe_score(s.get('a'))*10}%'></div></div>"
+        f"<div class='bar-track'><div class='bar-b' style='width:{safe_score(s.get('b'))*10}%'></div></div>"
+        f"</div></div>"
+        for s in scores
     )
 
     rows_html = "\n".join(
@@ -527,48 +674,42 @@ def render_post(item, data, all_topics):
         f"<details class='faq'><summary>{e(f['q'])}</summary><p>{e(f['a'])}</p></details>"
         for f in data["faq"]
     )
-
     faq_schema = json.dumps(
         {
             "@context": "https://schema.org",
             "@type": "FAQPage",
             "mainEntity": [
-                {
-                    "@type": "Question",
-                    "name": f["q"],
-                    "acceptedAnswer": {"@type": "Answer", "text": f["a"]},
-                }
+                {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}}
                 for f in data["faq"]
             ],
         },
         ensure_ascii=False,
     )
 
-    related = [
-        t for t in all_topics if t.get("done") and t["slug"] != item["slug"]
-    ][:3]
+    related = [t for t in all_topics if t.get("done") and t["slug"] != item["slug"]][:3]
     related_html = ""
     if related:
         links = "\n".join(
-            f"<a class='related-item' href='{e(t['slug'])}.html'>{e(t['tool_a'])} vs {e(t['tool_b'])}<span>{e(t['category'])}</span></a>"
+            f"<a class='related-item' href='{e(t['slug'])}.html'>{e(card_title(t))}<span>{e(t['category'])}</span></a>"
             for t in related
         )
         related_html = f"<section class='related'><h2>Related Comparisons</h2><div class='related-grid'>{links}</div></section>"
 
-    meta_desc = e(data["verdict"][:155])
     out = POST_TEMPLATE
     for k, v in {
         "__TITLE__": e(data["title"]),
-        "__META_DESC__": meta_desc,
+        "__META_DESC__": e(data["verdict"][:155]),
         "__CANONICAL_TAG__": canonical_tag,
         "__FAVICON__": FAVICON_SVG,
         "__LOGO__": LOGO_INLINE,
+        "__GA_SNIPPET__": get_ga_snippet(),
         "__LOGO_A__": logo_img(item["tool_a"], item["url_a"]),
         "__LOGO_B__": logo_img(item["tool_b"], item["url_b"]),
         "__FAQ_SCHEMA__": faq_schema,
         "__CATEGORY__": e(item["category"]),
         "__TODAY__": today,
         "__VERDICT__": e(data["verdict"]),
+        "__SCORES_HTML__": scores_html,
         "__TOOL_A__": e(item["tool_a"]),
         "__TOOL_B__": e(item["tool_b"]),
         "__ROWS_HTML__": rows_html,
@@ -586,6 +727,93 @@ def render_post(item, data, all_topics):
     return out
 
 
+def render_alternatives(item, data):
+    e = html.escape
+    now = datetime.now(timezone.utc)
+    today = now.strftime("%Y-%m-%d")
+    year = str(now.year)
+    base = get_base_url()
+    canonical_tag = f'<link rel="canonical" href="{e(base)}posts/{e(item["slug"])}.html" />' if base else ""
+
+    url_map = {a["name"].lower(): a["url"] for a in item["alts"]}
+    alts_html = "\n".join(
+        f"<div class='alt-card'>"
+        f"<div class='alt-head'><div class='alt-title'>{logo_img(it['name'], url_map.get(it['name'].lower(), ''))}"
+        f"<span>{e(it['name'])}</span></div>"
+        f"<a class='btn aff-btn' data-tool='{e(it['name'])}' href='{e(url_map.get(it['name'].lower(), '#'))}' target='_blank' rel='nofollow sponsored noopener'>Try {e(it['name'])} &rarr;</a></div>"
+        f"<p><strong>Best for:</strong> {e(it['best_for'])} &middot; <strong>Pricing:</strong> {e(it['pricing'])}</p>"
+        f"<p>{e(it['summary'])}</p></div>"
+        for it in data["items"]
+    )
+    faqs_html = "\n".join(
+        f"<details class='faq'><summary>{e(f['q'])}</summary><p>{e(f['a'])}</p></details>"
+        for f in data["faq"]
+    )
+    faq_schema = json.dumps(
+        {
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": f["q"], "acceptedAnswer": {"@type": "Answer", "text": f["a"]}}
+                for f in data["faq"]
+            ],
+        },
+        ensure_ascii=False,
+    )
+    out = ALT_TEMPLATE
+    for k, v in {
+        "__TITLE__": e(data["title"]),
+        "__META_DESC__": e(data["verdict"][:155]),
+        "__CANONICAL_TAG__": canonical_tag,
+        "__FAVICON__": FAVICON_SVG,
+        "__LOGO__": LOGO_INLINE,
+        "__GA_SNIPPET__": get_ga_snippet(),
+        "__FAQ_SCHEMA__": faq_schema,
+        "__CATEGORY__": e(item["category"]),
+        "__TODAY__": today,
+        "__VERDICT__": e(data["verdict"]),
+        "__ALTS_HTML__": alts_html,
+        "__FAQS_HTML__": faqs_html,
+        "__YEAR__": year,
+    }.items():
+        out = out.replace(k, v)
+    return out
+
+
+def card_title(t):
+    if t.get("type") == "alternatives":
+        return f"Best {t['target']} Alternatives"
+    return f"{t['tool_a']} vs {t['tool_b']}"
+
+
+def build_card(t, featured=False):
+    e = html.escape
+    cls = "card featured" if featured else "card"
+    if t.get("type") == "alternatives":
+        body = (
+            f'<div class="vs-row"><span class="tool-name">Best {e(t["target"])} Alternatives</span></div>'
+        )
+    else:
+        body = (
+            f'<div class="vs-row">'
+            f'<span class="tool-chip">{logo_img(t["tool_a"], t["url_a"])}<span class="tool-name">{e(t["tool_a"])}</span></span>'
+            f'<span class="vs-badge">vs</span>'
+            f'<span class="tool-chip">{logo_img(t["tool_b"], t["url_b"])}<span class="tool-name">{e(t["tool_b"])}</span></span>'
+            f'</div>'
+        )
+    return (
+        f'<a class="{cls}" data-cat="{e(t["category"])}" href="posts/{e(t["slug"])}.html">'
+        f'<div><span class="cat">{e(t["category"])}</span>{body}</div>'
+        f'<div class="read-more"><span>Read guide</span><span>&rarr;</span></div></a>'
+    )
+
+
+def is_featured(t):
+    if t.get("type") == "alternatives":
+        return False
+    return t["tool_a"].lower() in HIGH_VALUE_TOOLS or t["tool_b"].lower() in HIGH_VALUE_TOOLS
+
+
 def render_index(topics):
     e = html.escape
     year = str(datetime.now(timezone.utc).year)
@@ -600,31 +828,31 @@ def render_index(topics):
     seen_tools = set()
     hero_logos = []
     for t in topics:
+        if t.get("type") == "alternatives":
+            continue
         for name_key, url_key in [("tool_a", "url_a"), ("tool_b", "url_b")]:
             nm = t[name_key]
             if nm not in seen_tools and len(hero_logos) < 12:
                 seen_tools.add(nm)
                 hero_logos.append(logo_img(nm, t[url_key]))
 
-    cards = [
-        f'<a class="card" data-cat="{e(t["category"])}" href="posts/{e(t["slug"])}.html">'
-        f'<div><span class="cat">{e(t["category"])}</span>'
-        f'<div class="vs-row">'
-        f'<span class="tool-chip">{logo_img(t["tool_a"], t["url_a"])}<span class="tool-name">{e(t["tool_a"])}</span></span>'
-        f'<span class="vs-badge">vs</span>'
-        f'<span class="tool-chip">{logo_img(t["tool_b"], t["url_b"])}<span class="tool-name">{e(t["tool_b"])}</span></span>'
-        f'</div></div>'
-        f'<div class="read-more"><span>Read comparison</span><span>&rarr;</span></div></a>'
-        for t in done_items
-    ]
+    featured_items = [t for t in done_items if is_featured(t)][:3]
+    featured_html = ""
+    if featured_items:
+        fcards = "\n".join(build_card(t, featured=True) for t in featured_items)
+        featured_html = f'<section class="featured-wrap"><h2 class="section-title">&#11088; Top Featured Picks</h2><div class="cards">{fcards}</div></section>'
+
+    cards = [build_card(t) for t in done_items]
     cards_html = "\n".join(cards) if cards else "<p>First comparison generating soon...</p>"
 
     out = INDEX_TEMPLATE
     for k, v in {
         "__FAVICON__": FAVICON_SVG,
         "__LOGO__": LOGO_INLINE,
+        "__GA_SNIPPET__": get_ga_snippet(),
         "__COUNT__": str(len(done_items)),
         "__HERO_LOGOS__": "\n".join(hero_logos),
+        "__FEATURED_HTML__": featured_html,
         "__FILTER_BTNS__": "\n".join(filter_btns),
         "__CARDS_HTML__": cards_html,
         "__YEAR__": year,
@@ -664,17 +892,24 @@ def main():
             print("No new topics generated.")
             return
 
-    data = generate_comparison(target)
+    if target.get("type") == "alternatives":
+        data = generate_alternatives(target)
+        html_out = render_alternatives(target, data)
+    else:
+        data = generate_comparison(target)
+        html_out = render_post(target, data, topics)
+
     target["done"] = True
     post_path = os.path.join(POSTS_DIR, f"{target['slug']}.html")
     with open(post_path, "w", encoding="utf-8") as f:
-        f.write(render_post(target, data, topics))
+        f.write(html_out)
 
     save_topics(topics)
     with open("index.html", "w", encoding="utf-8") as f:
         f.write(render_index(topics))
+    about_out = ABOUT_TEMPLATE.replace("__FAVICON__", FAVICON_SVG).replace("__GA_SNIPPET__", get_ga_snippet())
     with open("about.html", "w", encoding="utf-8") as f:
-        f.write(ABOUT_TEMPLATE.replace("__FAVICON__", FAVICON_SVG))
+        f.write(about_out)
     write_seo_files(topics)
     print(f"Published: {post_path}")
 
