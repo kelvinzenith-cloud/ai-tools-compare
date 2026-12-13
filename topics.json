@@ -114,7 +114,7 @@
     "category": "AI Writing Assistant",
     "url_a": "https://www.grammarly.com",
     "url_b": "https://quillbot.com",
-    "done": false
+    "done": true
   },
   {
     "slug": "otter-ai-vs-fireflies",
