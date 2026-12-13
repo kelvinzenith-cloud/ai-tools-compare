@@ -150,7 +150,7 @@
     "category": "CRM Software",
     "url_a": "https://www.hubspot.com",
     "url_b": "https://www.pipedrive.com",
-    "done": false
+    "done": true
   },
   {
     "slug": "monday-vs-asana",
