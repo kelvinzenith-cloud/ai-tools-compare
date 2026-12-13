@@ -204,7 +204,7 @@
     "category": "Web Hosting",
     "url_a": "https://vercel.com",
     "url_b": "https://www.netlify.com",
-    "done": false
+    "done": true
   },
   {
     "slug": "semrush-vs-ahrefs",
