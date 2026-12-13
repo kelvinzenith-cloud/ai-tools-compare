@@ -132,7 +132,7 @@
     "category": "Email Newsletter",
     "url_a": "https://www.beehiiv.com",
     "url_b": "https://kit.com",
-    "done": false
+    "done": true
   },
   {
     "slug": "getresponse-vs-activecampaign",
