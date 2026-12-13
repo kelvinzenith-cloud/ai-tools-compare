@@ -18,13 +18,11 @@ GA_ID = os.getenv("GA_MEASUREMENT_ID", "").strip() or DEFAULT_GA_ID
 REBUILD_ALL = os.getenv("REBUILD_ALL", "false").lower() == "true"
 MODEL_NAME = "gemini-4-hydrogen"
 
-# Featured high-commission SaaS tools (prioritized on homepage)
 FEATURED_TOOLS = {
     "Webflow", "Notion", "GetResponse", "ActiveCampaign",
     "monday.com", "Surfer", "ClickUp", "Descript", "Semrush", "Shopify"
 }
 
-# Domain mapping so real brand logos persist even after swapping url_a/url_b to affiliate links
 TOOL_DOMAINS = {
     "Make": "make.com",
     "Zapier": "zapier.com",
@@ -79,6 +77,11 @@ client = genai.Client()
 
 def esc(text):
     return html_lib.escape(str(text or ""), quote=True)
+
+
+def is_quota_error(err):
+    msg = str(err)
+    return "429" in msg or "RESOURCE_EXHAUSTED" in msg
 
 
 def get_domain(tool_name, fallback_url=""):
@@ -168,7 +171,6 @@ a { color: var(--primary); text-decoration: none; }
 a:hover { text-decoration: underline; }
 .container { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
 
-/* Navbar */
 .navbar {
   position: sticky; top: 0; z-index: 100;
   background: rgba(255, 255, 255, 0.88);
@@ -189,7 +191,6 @@ a:hover { text-decoration: underline; }
 .nav-links a { color: var(--muted); }
 .nav-links a:hover { color: var(--primary); text-decoration: none; }
 
-/* Hero */
 .hero {
   background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4c1d95 100%);
   color: #fff;
@@ -205,7 +206,6 @@ a:hover { text-decoration: underline; }
 .hero h1 { margin: 0 0 12px; font-size: clamp(1.85rem, 3.8vw, 2.7rem); line-height: 1.18; letter-spacing: -0.02em; }
 .hero p { margin: 0; max-width: 680px; color: #e0e7ff; font-size: 1.05rem; }
 
-/* Logos */
 .brand-logo {
   border-radius: 10px; object-fit: contain; background: #fff;
   border: 1px solid var(--border); padding: 4px; flex-shrink: 0;
@@ -216,7 +216,6 @@ a:hover { text-decoration: underline; }
   border: 1px solid #c7d2fe; flex-shrink: 0;
 }
 
-/* Cards & Grids */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -230,7 +229,6 @@ a:hover { text-decoration: underline; }
   .grid-2, .grid-3 { grid-template-columns: 1fr; }
 }
 
-/* Buttons */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   padding: 11px 18px; border-radius: 10px; font-weight: 700; font-size: 0.94rem;
@@ -245,7 +243,6 @@ a:hover { text-decoration: underline; }
 .btn-outline { background: transparent; color: var(--text); border: 1px solid var(--border); }
 .btn-outline:hover { background: var(--surface-2); }
 
-/* Pills & Tags */
 .pill {
   display: inline-flex; align-items: center; gap: 4px;
   padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
@@ -255,7 +252,6 @@ a:hover { text-decoration: underline; }
 .pill-indigo { background: #eef2ff; color: var(--primary); }
 .pill-amber { background: var(--amber-bg); color: var(--amber); }
 
-/* Quick Jump Nav */
 .jump-nav {
   display: flex; gap: 8px; overflow-x: auto; padding: 14px 0;
   border-bottom: 1px solid var(--border); margin-bottom: 24px;
@@ -267,7 +263,6 @@ a:hover { text-decoration: underline; }
 }
 .jump-nav a:hover { border-color: var(--primary); color: var(--primary); text-decoration: none; }
 
-/* Scorecard */
 .score-row { margin-bottom: 16px; }
 .score-row:last-child { margin-bottom: 0; }
 .score-head { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
@@ -276,7 +271,6 @@ a:hover { text-decoration: underline; }
 .bar-fill-a { height: 100%; background: linear-gradient(90deg, #4f46e5, #6366f1); border-radius: 999px; }
 .bar-fill-b { height: 100%; background: linear-gradient(90deg, #7c3aed, #a855f7); border-radius: 999px; }
 
-/* Comparison Table */
 .table-wrap { overflow-x: auto; }
 table.cmp-table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
 table.cmp-table th, table.cmp-table td {
@@ -284,13 +278,11 @@ table.cmp-table th, table.cmp-table td {
 }
 table.cmp-table th { background: var(--surface-2); font-weight: 700; color: var(--text); }
 
-/* Pros & Cons */
 .pc-list { list-style: none; padding: 0; margin: 12px 0 0; }
 .pc-list li { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; font-size: 0.94rem; }
 .check-icon { color: var(--green); font-weight: 900; }
 .cross-icon { color: var(--red); font-weight: 900; }
 
-/* Quiz & Calculator */
 .quiz-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .quiz-btn {
   padding: 8px 14px; border-radius: 8px; border: 1px solid var(--border);
@@ -305,7 +297,6 @@ table.cmp-table th { background: var(--surface-2); font-weight: 700; color: var(
 }
 .price-big { font-size: 1.7rem; font-weight: 800; color: var(--text); }
 
-/* Newsletter / Subscription Box */
 .sub-box {
   background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
   color: #fff; border-radius: var(--radius); padding: 28px;
@@ -317,7 +308,6 @@ table.cmp-table th { background: var(--surface-2); font-weight: 700; color: var(
 }
 .sub-form input[type="email"]::placeholder { color: #cbd5e1; }
 
-/* FAQ */
 details.faq-item {
   border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
   background: var(--surface); margin-bottom: 10px;
@@ -325,7 +315,6 @@ details.faq-item {
 details.faq-item summary { font-weight: 700; cursor: pointer; }
 details.faq-item p { margin: 10px 0 0; color: var(--muted); font-size: 0.94rem; }
 
-/* Sticky CTA Bar */
 .sticky-cta {
   position: fixed; bottom: 0; left: 0; right: 0; z-index: 90;
   background: rgba(255, 255, 255, 0.95);
@@ -339,7 +328,6 @@ details.faq-item p { margin: 10px 0 0; color: var(--muted); font-size: 0.94rem; 
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
 }
 
-/* Search & Filter Toolbar (Homepage) */
 .toolbar {
   display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
   background: var(--surface); padding: 16px; border-radius: var(--radius);
@@ -531,7 +519,6 @@ def build_comparison_page(topic, data, all_done_topics):
     price_b = float(data.get("starting_price_b", 20) or 0)
     disc_pct = float(data.get("annual_discount_pct", 20) or 20)
 
-    # FAQ JSON-LD
     faq_entities = []
     for f in data.get("faqs", []):
         faq_entities.append({
@@ -545,7 +532,6 @@ def build_comparison_page(topic, data, all_done_topics):
         "mainEntity": faq_entities,
     }, ensure_ascii=False)
 
-    # Scorecard HTML
     score_rows_html = ""
     for s in data.get("scores", []):
         sa = max(0, min(100, int(s.get("a", 80))))
@@ -563,7 +549,6 @@ def build_comparison_page(topic, data, all_done_topics):
         </div>
         """
 
-    # Table rows HTML
     table_rows_html = ""
     for row in data.get("comparison_rows", []):
         table_rows_html += f"""
@@ -574,7 +559,6 @@ def build_comparison_page(topic, data, all_done_topics):
         </tr>
         """
 
-    # Pros & Cons
     def render_pc(items, is_pro=True):
         icon = '<span class="check-icon">&#10003;</span>' if is_pro else '<span class="cross-icon">&#10007;</span>'
         return "".join(f"<li>{icon}<span>{esc(x)}</span></li>" for x in items)
@@ -582,13 +566,11 @@ def build_comparison_page(topic, data, all_done_topics):
     free_pill_a = '<span class="pill pill-green">Free Plan / Trial</span>' if data.get("free_plan_a") else '<span class="pill">Paid Only</span>'
     free_pill_b = '<span class="pill pill-green">Free Plan / Trial</span>' if data.get("free_plan_b") else '<span class="pill">Paid Only</span>'
 
-    # Deep Dive
     deep_html = ""
     for sec in data.get("deep_dive_sections", []):
         paras = "".join(f"<p>{esc(p.strip())}</p>" for p in str(sec.get("body", "")).split("\n") if p.strip())
         deep_html += f"<h3>{esc(sec.get('heading'))}</h3>{paras}"
 
-    # FAQs
     faq_html = ""
     for f in data.get("faqs", []):
         faq_html += f"""
@@ -598,7 +580,6 @@ def build_comparison_page(topic, data, all_done_topics):
         </details>
         """
 
-    # Related Comparisons (up to 4)
     related = [t for t in all_done_topics if t["slug"] != slug][:4]
     related_html = ""
     for r in related:
@@ -614,7 +595,6 @@ def build_comparison_page(topic, data, all_done_topics):
 
     js_script = """
 <script>
-// Share button
 function shareGuide() {
   if (navigator.clipboard) {
     navigator.clipboard.writeText(window.location.href).then(function() {
@@ -624,7 +604,6 @@ function shareGuide() {
   }
 }
 
-// Track affiliate clicks in GA4 if enabled
 document.querySelectorAll('.aff-btn').forEach(function(btn) {
   btn.addEventListener('click', function() {
     if (typeof gtag === 'function') {
@@ -636,7 +615,6 @@ document.querySelectorAll('.aff-btn').forEach(function(btn) {
   });
 });
 
-// Quick Finder 3-second quiz
 var quizPriority = 'value';
 function setPriority(val, el) {
   quizPriority = val;
@@ -658,7 +636,6 @@ function updateQuiz() {
     ' <a href="' + url + '" target="_blank" rel="noopener sponsored" class="btn btn-primary aff-btn" data-tool="' + pick + '" style="margin-left:10px;padding:7px 14px;font-size:0.85rem;">Try ' + pick + ' &rarr;</a>';
 }
 
-// Team Cost Estimator
 function updateCalc() {
   var seats = parseInt(document.getElementById('seats-range').value || '5', 10);
   var annual = document.getElementById('billing-annual').checked;
@@ -677,7 +654,6 @@ function updateCalc() {
 updateCalc();
 updateQuiz();
 
-// Newsletter Subscription UI
 function handleSubscribe(e) {
   e.preventDefault();
   var email = document.getElementById('sub-email').value.trim();
@@ -751,7 +727,6 @@ function handleSubscribe(e) {
     <a href="#faq">FAQ</a>
   </nav>
 
-  <!-- Quick Verdict Cards -->
   <section id="verdict" class="grid-2" style="margin-bottom:24px;">
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
@@ -784,7 +759,6 @@ function handleSubscribe(e) {
     </div>
   </section>
 
-  <!-- 3-Second Interactive Finder -->
   <section id="finder" class="card" style="margin-bottom:24px;border-left:4px solid var(--primary);">
     <h2 style="margin:0 0 6px;font-size:1.15rem;">3-Second Quick Finder: Which Fits You Best?</h2>
     <p style="margin:0 0 10px;font-size:0.92rem;color:var(--muted);">Select your top priority to get an instant recommendation:</p>
@@ -796,7 +770,6 @@ function handleSubscribe(e) {
     <div id="quiz-result" style="margin-top:14px;padding:12px 14px;background:var(--surface-2);border-radius:10px;font-size:0.94rem;"></div>
   </section>
 
-  <!-- Scorecard -->
   <section id="scorecard" class="card" style="margin-bottom:24px;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:16px;">
       <h2 style="margin:0;font-size:1.25rem;">Head-to-Head Scorecard</h2>
@@ -811,7 +784,6 @@ function handleSubscribe(e) {
     </p>
   </section>
 
-  <!-- Feature Comparison Table -->
   <section class="card" style="margin-bottom:24px;">
     <h2 style="margin:0 0 14px;font-size:1.25rem;">Side-by-Side Feature Comparison</h2>
     <div class="table-wrap">
@@ -830,7 +802,6 @@ function handleSubscribe(e) {
     </div>
   </section>
 
-  <!-- Team Cost Estimator -->
   <section id="pricing" class="card calc-box" style="margin-bottom:24px;">
     <h2 style="margin:0 0 6px;font-size:1.25rem;">Interactive Team Cost Estimator</h2>
     <p style="margin:0 0 14px;font-size:0.92rem;color:var(--muted);">Slide to match your team size and toggle annual billing ({int(disc_pct)}% est. savings).</p>
@@ -856,7 +827,6 @@ function handleSubscribe(e) {
     <p id="calc-summary" style="margin:12px 0 0;font-weight:600;font-size:0.92rem;color:var(--primary-dark);"></p>
   </section>
 
-  <!-- Pros & Cons -->
   <section id="pros-cons" class="grid-2" style="margin-bottom:24px;">
     <div class="card">
       <h2 style="margin:0;font-size:1.18rem;">{esc(tool_a)} Pros &amp; Cons</h2>
@@ -868,13 +838,11 @@ function handleSubscribe(e) {
     </div>
   </section>
 
-  <!-- Deep Dive -->
   <section id="deep-dive" class="card" style="margin-bottom:24px;">
     <h2 style="margin:0 0 14px;font-size:1.25rem;">In-Depth Analysis</h2>
     {deep_html}
   </section>
 
-  <!-- Newsletter / Deal Alerts -->
   <section class="sub-box" style="margin-bottom:24px;">
     <span class="pill pill-amber" style="margin-bottom:10px;">Free Weekly SaaS Deals</span>
     <h2 style="margin:0 0 6px;font-size:1.3rem;">Get Exclusive AI Tool Discounts &amp; New Comparisons</h2>
@@ -886,19 +854,16 @@ function handleSubscribe(e) {
     <div id="sub-msg" style="margin-top:10px;font-size:0.88rem;color:#a7f3d0;font-weight:600;"></div>
   </section>
 
-  <!-- FAQ -->
   <section id="faq" style="margin-bottom:28px;">
     <h2 style="margin:0 0 14px;font-size:1.25rem;">Frequently Asked Questions</h2>
     {faq_html}
   </section>
 
-  <!-- Related Comparisons -->
   {f'<section><h2 style="margin:0 0 14px;font-size:1.2rem;">Related Comparisons</h2><div class="grid-2">{related_html}</div></section>' if related_html else ''}
 </main>
 
 {render_footer()}
 
-<!-- Sticky CTA Bar -->
 <div class="sticky-cta">
   <div class="sticky-inner">
     <div style="font-weight:700;font-size:0.94rem;">Ready to choose between {esc(tool_a)} &amp; {esc(tool_b)}?</div>
@@ -1124,11 +1089,17 @@ def main():
                 print(f"[{i+1}/{len(done_topics)}] Loaded cache for {topic['slug']}")
             else:
                 print(f"[{i+1}/{len(done_topics)}] Generating via Gemini for {topic['slug']}...")
-                data = generate_comparison_data(topic)
+                try:
+                    data = generate_comparison_data(topic)
+                except Exception as e:
+                    if is_quota_error(e):
+                        print(f"Hit Gemini Free Tier quota (429) at {topic['slug']}. Stopping AI calls cleanly and saving progress made so far.")
+                        break
+                    raise
                 with open(cache_path, "w", encoding="utf-8") as cf:
                     json.dump(data, cf, indent=2, ensure_ascii=False)
                 if i < len(done_topics) - 1:
-                    time.sleep(5)  # Respect Gemini Free Tier RPM limits
+                    time.sleep(5)
 
             page_html = build_comparison_page(topic, data, done_topics)
             with open(f"{topic['slug']}.html", "w", encoding="utf-8") as pf:
@@ -1136,23 +1107,34 @@ def main():
     else:
         pending = [t for t in topics if not t.get("done")]
         if not pending:
-            topics = refill_topics(topics)
-            pending = [t for t in topics if not t.get("done")]
+            try:
+                topics = refill_topics(topics)
+                pending = [t for t in topics if not t.get("done")]
+            except Exception as e:
+                if is_quota_error(e):
+                    print("Hit Gemini Free Tier quota (429) during refill_topics. Skipping for today.")
+                    pending = []
+                else:
+                    raise
 
         if pending:
             topic = pending[0]
             print(f"Generating new page: {topic['slug']}...")
-            data = generate_comparison_data(topic)
-            cache_path = os.path.join(DATA_DIR, f"{topic['slug']}.json")
-            with open(cache_path, "w", encoding="utf-8") as cf:
-                json.dump(data, cf, indent=2, ensure_ascii=False)
-            topic["done"] = True
-            done_topics = [t for t in topics if t.get("done")]
-            page_html = build_comparison_page(topic, data, done_topics)
-            with open(f"{topic['slug']}.html", "w", encoding="utf-8") as pf:
-                pf.write(page_html)
-        else:
-            done_topics = [t for t in topics if t.get("done")]
+            try:
+                data = generate_comparison_data(topic)
+                cache_path = os.path.join(DATA_DIR, f"{topic['slug']}.json")
+                with open(cache_path, "w", encoding="utf-8") as cf:
+                    json.dump(data, cf, indent=2, ensure_ascii=False)
+                topic["done"] = True
+                done_topics = [t for t in topics if t.get("done")]
+                page_html = build_comparison_page(topic, data, done_topics)
+                with open(f"{topic['slug']}.html", "w", encoding="utf-8") as pf:
+                    pf.write(page_html)
+            except Exception as e:
+                if is_quota_error(e):
+                    print(f"Hit Gemini Free Tier quota (429) on {topic['slug']}. Will retry next scheduled run.")
+                else:
+                    raise
 
     with open(TOPICS_FILE, "w", encoding="utf-8") as f:
         json.dump(topics, f, indent=2, ensure_ascii=False)
