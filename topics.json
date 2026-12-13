@@ -123,7 +123,7 @@
     "category": "AI Meeting Notes",
     "url_a": "https://otter.ai",
     "url_b": "https://fireflies.ai",
-    "done": false
+    "done": true
   },
   {
     "slug": "beehiiv-vs-convertkit",
