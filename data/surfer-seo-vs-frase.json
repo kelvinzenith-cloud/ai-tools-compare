@@ -1,0 +1,115 @@
+{
+  "meta_description": "Surfer SEO vs Frase (2026): Compare pricing, AI writing, SERP analysis, and SEO workflows to choose the best content optimization tool for you.",
+  "headline": "Surfer SEO vs Frase (2026): Which AI SEO Writing Tool Wins?",
+  "tldr": "Surfer SEO is the better choice for growth teams, agencies, and high-volume publishers that rely on granular SERP correlation, topical maps, and native CMS integrations. Frase wins for solo creators, freelancers, and lean marketing teams seeking fast competitor research briefs and AI drafting at a fraction of the cost.",
+  "winner_overall": "Surfer SEO",
+  "winner_reason": "Surfer SEO delivers deeper SERP scoring accuracy, stronger topical authority tools, and superior team workflows for scaling organic traffic.",
+  "best_for_a": "Scaling SEO teams, agencies & data-backed optimization",
+  "best_for_b": "Solo creators, fast SERP briefs & budget workflows",
+  "free_plan_a": false,
+  "free_plan_b": true,
+  "starting_price_a": 79,
+  "starting_price_b": 15,
+  "annual_discount_pct": 20,
+  "scores": [
+    {
+      "metric": "Ease of Use",
+      "a": 87,
+      "b": 90
+    },
+    {
+      "metric": "AI & Automation",
+      "a": 91,
+      "b": 86
+    },
+    {
+      "metric": "Value for Money",
+      "a": 78,
+      "b": 92
+    },
+    {
+      "metric": "Integrations & Scale",
+      "a": 93,
+      "b": 80
+    }
+  ],
+  "comparison_rows": [
+    {
+      "feature": "Starting Paid Price",
+      "a": "From $79/mo (billed annually)",
+      "b": "From $15/mo (Solo) / $45/mo (Basic)"
+    },
+    {
+      "feature": "Free Tier / Trial",
+      "a": "No free plan (7-day money-back guarantee)",
+      "b": "Free trial with 1 search query & AI words"
+    },
+    {
+      "feature": "Core AI Capabilities",
+      "a": "Surfer AI articles, Auto-Optimize, internal linking",
+      "b": "AI Article Wizard, SERP brief builder, custom prompts"
+    },
+    {
+      "feature": "Learning Curve",
+      "a": "Moderate; rich metrics require SEO familiarity",
+      "b": "Low; intuitive research-to-draft sidebar"
+    },
+    {
+      "feature": "Best Suited For",
+      "a": "Agencies, in-house SEO teams, high-output sites",
+      "b": "Freelance writers, bloggers, small startups"
+    }
+  ],
+  "pros_a": [
+    "Industry-leading Content Score backed by 500+ on-page SERP signals",
+    "Built-in Topical Map and Content Audit tools for ongoing site growth",
+    "Seamless live integrations with Google Docs, WordPress, and Jasper",
+    "One-click Auto-Optimize and automated internal link suggestions"
+  ],
+  "cons_a": [
+    "Significantly higher entry price with strict monthly document caps",
+    "Full AI-generated articles (Surfer AI) often cost extra credits"
+  ],
+  "pros_b": [
+    "Highly affordable entry plans starting at $15/mo for solo writers",
+    "Fastest SERP research summaries, headings, and automated briefs",
+    "Flexible built-in AI writer with custom prompt templates",
+    "Clean, uncluttered editor that speeds up first-draft production"
+  ],
+  "cons_b": [
+    "Topic scoring and NLP recommendations are less granular than Surfer",
+    "Lacks deep site-wide content auditing and topical clustering tools"
+  ],
+  "deep_dive_sections": [
+    {
+      "heading": "Pricing & Value Breakdown",
+      "body": "Surfer SEO positions itself as a premium platform, with its Essential tier starting around $79/month on annual billing ($99/month billed monthly) for 30 Content Editor articles and limited team seats. While the base plan covers core optimization, heavy users frequently run into limits on Surfer AI article credits or need to pay extra for add-ons like Content Audit and rank tracking.\n\nFrase takes a far more accessible approach, offering a free trial to test the workflow and a Solo plan starting at $15/month, scaling to $45/month for Basic (30 documents) and $115/month for Team (unlimited documents). Note that Frase's Pro Add-On for unlimited AI writing words and advanced SEO data adds an extra monthly fee, so high-volume AI users should factor that into their total budget."
+    },
+    {
+      "heading": "Features, AI & Workflow Experience",
+      "body": "Surfer SEO excels once you know your target keywords and want surgical precision to outrank competitors. Its Content Editor updates your optimization score in real time across NLP terms, word count, headings, and image density, while newer features like Topical Map, Auto-Optimize, and automated internal linking turn it into a full-lifecycle SEO suite that plugs directly into Google Docs and WordPress.\n\nFrase shines during the research and outlining phase. Within seconds of entering a query, Frase scrapes the top 20 Google results to organize competitor headings, statistics, People Also Ask questions, and SERP outlines into a single side-by-side workspace. Its AI Article Wizard and custom prompt library make moving from raw SERP research to a structured first draft remarkably fast."
+    },
+    {
+      "heading": "Which One Should You Choose?",
+      "body": "Choose Surfer SEO if organic search is a primary revenue channel and you manage multiple writers, client sites, or large content libraries. Its Google Docs extension, automated internal linking, and rigorous Content Score make editorial QA effortless when scaling from 10 to 100+ optimized articles per month.\n\nChoose Frase if you are a solo blogger, freelance SEO writer, or lean content team prioritizing speed and ROI. You get 85% of the on-page optimization power alongside faster SERP brief creation at a fraction of Surfer's monthly price."
+    }
+  ],
+  "faqs": [
+    {
+      "q": "Is Surfer SEO better than Frase for beginners?",
+      "a": "Frase is generally easier for beginners because its interface guides you step-by-step from SERP research to outline and AI drafting with minimal clutter. Surfer SEO offers deeper data and tighter scoring rules, which can feel overwhelming until you understand basic on-page SEO principles."
+    },
+    {
+      "q": "Which is cheaper between Surfer SEO and Frase?",
+      "a": "Frase is significantly cheaper, starting at $15/month for its Solo plan and $45/month for Basic, compared to Surfer SEO's $79/month annual starting rate. Even when adding Frase's Pro AI add-on, Frase remains the more budget-friendly option for individuals and small teams."
+    },
+    {
+      "q": "Can I switch from Frase to Surfer SEO easily?",
+      "a": "Yes, switching is straightforward because both tools work with standard text, Google Docs, and WordPress exports without proprietary lock-in. You can simply paste existing drafts into Surfer's Content Editor to re-score and optimize them for your target keywords."
+    },
+    {
+      "q": "Do Surfer SEO and Frase offer free plans?",
+      "a": "Frase offers a limited free trial that lets you test one search query and generate sample AI content without committing to a paid tier. Surfer SEO does not offer a free plan for its core platform, though it provides a 7-day money-back guarantee on new subscriptions and a few free standalone tools."
+    }
+  ]
+}
